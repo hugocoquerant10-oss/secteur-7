@@ -3010,21 +3010,106 @@ function tone(freq, dur, vol, type = 'sine', slide = null) {
 /* ================================================================== *
  *  Peur : visages, silhouettes, battements
  * ================================================================== */
-let scareEl = null, scareCool = 0, scareHide = 0;
+let scareEl = null, scareCool = 0, scareTimers = [];
+let scareRaf = 0, scareGlitchUntil = 0, scareLastStep = 0;
+let scareFace = null, scareRed = null, scareCyan = null;
 const scareFlags = {};
 const figures = [];
+
+function addScareTimer(fn, ms) {
+  const id = setTimeout(() => { scareTimers = scareTimers.filter(t => t !== id); fn(); }, ms);
+  scareTimers.push(id);
+}
+function clearScareTimers() {
+  for (const id of scareTimers) clearTimeout(id);
+  scareTimers = [];
+}
 
 (function buildScareOverlay() {
   scareEl = document.createElement('div');
   scareEl.id = 'scare';
-  scareEl.style.cssText = 'position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;display:none;background:#000;overflow:hidden;transition:opacity .09s linear';
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  drawScareFace(c.getContext('2d'));
-  c.style.cssText = 'width:100%;height:100%;object-fit:cover';
-  scareEl.appendChild(c);
+  scareEl.style.cssText = 'position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;display:none;background:#000;overflow:hidden';
+  const layerCss = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,filter';
+  scareFace = document.createElement('canvas');
+  scareFace.width = scareFace.height = 512;
+  drawScareFace(scareFace.getContext('2d'));
+  scareFace.style.cssText = layerCss;
+  const mkGhost = filter => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 512;
+    cv.getContext('2d').drawImage(scareFace, 0, 0);
+    cv.style.cssText = layerCss + ';filter:' + filter + ';mix-blend-mode:screen;opacity:0';
+    return cv;
+  };
+  scareRed = mkGhost('sepia(1) saturate(14) hue-rotate(-48deg) contrast(1.5) brightness(1.2)');
+  scareCyan = mkGhost('sepia(1) saturate(14) hue-rotate(128deg) contrast(1.5) brightness(1.2)');
+  scareEl.appendChild(scareFace);
+  scareEl.appendChild(scareRed);
+  scareEl.appendChild(scareCyan);
   document.body.appendChild(scareEl);
 })();
+
+function resetScareArt() {
+  if (!scareEl) return;
+  scareEl.style.transform = 'none';
+  scareEl.style.opacity = '0';
+  for (const cv of [scareFace, scareRed, scareCyan]) {
+    cv.style.transform = 'none';
+    cv.style.clipPath = 'none';
+  }
+  scareFace.style.filter = 'none';
+  scareRed.style.opacity = '0';
+  scareCyan.style.opacity = '0';
+}
+
+/* secousse violente à l'apparition : pas de fondu, pas de blanc plein écran */
+function scareGlitchStep() {
+  const now = performance.now();
+  if (now > scareGlitchUntil) {
+    scareRaf = 0;
+    scareEl.style.transform = 'scale(1.08) translate(' + (Math.random() * 8 - 4).toFixed(1) + 'px,' + (Math.random() * 8 - 4).toFixed(1) + 'px)';
+    scareFace.style.filter = 'contrast(1.35) saturate(1.6)';
+    scareFace.style.clipPath = 'none';
+    scareFace.style.transform = 'none';
+    scareRed.style.opacity = '0.3';
+    scareCyan.style.opacity = '0.3';
+    return;
+  }
+  scareRaf = requestAnimationFrame(scareGlitchStep);
+  const left = scareGlitchUntil - now;
+  // saccades rapides au début, puis plus lentes avant l'accroche finale
+  if (now - scareLastStep < (left > 120 ? 34 : 55)) return;
+  scareLastStep = now;
+  const jx = Math.random() * 46 - 23, jy = Math.random() * 22 - 11;
+  const sc = 1.02 + Math.random() * 0.2, sk = Math.random() * 10 - 5;
+  scareEl.style.transform = 'translate(' + jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ') skewX(' + sk.toFixed(1) + 'deg)';
+  const filters = [
+    'contrast(1.25)',
+    'contrast(1.9) saturate(3.2) hue-rotate(-22deg)',
+    'contrast(1.6) saturate(0.3) brightness(0.8)',
+    'contrast(2.3) saturate(2.4) hue-rotate(14deg)'
+  ];
+  scareFace.style.filter = filters[(Math.random() * filters.length) | 0];
+  // bandes déchirées : le visage est coupé et décalé
+  if (Math.random() < 0.45) {
+    const a = Math.random() * 55, b = Math.random() * (85 - a);
+    scareFace.style.clipPath = 'inset(' + (a | 0) + '% 0 ' + (b | 0) + '% 0)';
+    scareFace.style.transform = 'translateX(' + ((Math.random() * 60 - 30) | 0) + 'px)';
+  } else {
+    scareFace.style.clipPath = 'none';
+    scareFace.style.transform = 'translateX(' + (Math.random() * 10 - 5).toFixed(1) + 'px)';
+  }
+  // dédoublement rouge / cyan
+  const off = 4 + Math.random() * 16;
+  const side = Math.random() < 0.5 ? 1 : -1;
+  scareRed.style.opacity = '0.5';
+  scareCyan.style.opacity = '0.5';
+  scareRed.style.transform = 'translateX(' + (side * off).toFixed(1) + 'px)';
+  scareCyan.style.transform = 'translateX(' + (-side * off).toFixed(1) + 'px)';
+  const band = Math.random() < 0.5;
+  scareRed.style.clipPath = band ? 'inset(' + ((Math.random() * 70) | 0) + '% 0 ' + ((Math.random() * 30) | 0) + '% 0)' : 'none';
+  scareCyan.style.clipPath = band ? 'inset(' + ((Math.random() * 70) | 0) + '% 0 ' + ((Math.random() * 30) | 0) + '% 0)' : 'none';
+}
 
 function drawScareFace(g) {
   const S = 512;
@@ -3120,16 +3205,32 @@ function scare(power = 1) {
   if (!running || scareCool > 0) return;
   scareCool = 16 + Math.random() * 12;
   if (scareEl) {
+    clearScareTimers();
+    if (scareRaf) cancelAnimationFrame(scareRaf);
+    // apparition sèche : rien entre l'écran normal et le visage
     scareEl.style.display = 'block';
-    scareEl.style.transition = 'opacity .06s linear';
     scareEl.style.opacity = '1';
-    scareEl.style.transform = 'scale(' + (1.02 + Math.random() * 0.06) + ') translate(' + (Math.random() * 20 - 10) + 'px,' + (Math.random() * 20 - 10) + 'px)';
-    clearTimeout(scareHide);
-    scareHide = setTimeout(() => {
-      scareEl.style.transition = 'opacity .35s ease';
+    scareEl.style.transform = 'scale(1.14) translate(' + (Math.random() * 30 - 15).toFixed(1) + 'px,' + (Math.random() * 20 - 10).toFixed(1) + 'px) skewX(' + (Math.random() * 8 - 4).toFixed(1) + 'deg)';
+    scareFace.style.filter = 'contrast(2.1) saturate(2.8) hue-rotate(-18deg)';
+    scareFace.style.clipPath = 'none';
+    scareFace.style.transform = 'none';
+    scareRed.style.opacity = '0.55'; scareRed.style.transform = 'translateX(-14px)'; scareRed.style.clipPath = 'none';
+    scareCyan.style.opacity = '0.55'; scareCyan.style.transform = 'translateX(14px)'; scareCyan.style.clipPath = 'none';
+    scareGlitchUntil = performance.now() + 210 + Math.random() * 110;
+    scareLastStep = 0;
+    scareRaf = requestAnimationFrame(scareGlitchStep);
+    addScareTimer(() => {
+      // sortie en saccades : clignotement dur puis disparition nette
+      if (scareRaf) { cancelAnimationFrame(scareRaf); scareRaf = 0; }
       scareEl.style.opacity = '0';
-      setTimeout(() => { if (scareEl.style.opacity === '0') scareEl.style.display = 'none'; }, 420);
-    }, 150 + Math.random() * 120);
+      addScareTimer(() => {
+        scareEl.style.opacity = '1';
+        addScareTimer(() => {
+          scareEl.style.display = 'none';
+          resetScareArt();
+        }, 40 + Math.random() * 40);
+      }, 35 + Math.random() * 30);
+    }, 170 + Math.random() * 120);
   }
   screamSting();
   shake = Math.max(shake, 1.2 * power);
@@ -3951,7 +4052,14 @@ window.__dbg.descend = () => { chapter = 5; startDescent(); };
 window.__dbg.scare = () => scare(1);
 window.__dbg.figure = () => figureAhead(6);
 window.__dbg.audio = () => ({ ctx: !!actx, music: !!music, tension: +musicTension.toFixed(2), figures: figures.length });
-window.__dbg.face = on => { scareEl.style.transition = 'none'; scareEl.style.display = on ? 'block' : 'none'; scareEl.style.opacity = on ? '1' : '0'; };
+window.__dbg.face = on => {
+  clearScareTimers();
+  if (scareRaf) { cancelAnimationFrame(scareRaf); scareRaf = 0; }
+  resetScareArt();
+  scareEl.style.display = on ? 'block' : 'none';
+  scareEl.style.opacity = on ? '1' : '0';
+  if (on) { scareFace.style.filter = 'none'; scareRed.style.opacity = '0'; scareCyan.style.opacity = '0'; }
+};
 window.__dbg.scareCool = () => +scareCool.toFixed(1);
 window.__dbg.figureAt = (x, z) => figure(x, z, 8);
 

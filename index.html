@@ -133,6 +133,28 @@
   html,body{touch-action:manipulation;overscroll-behavior:none}
   .touch #app canvas{touch-action:none}
   .touch .toast{bottom:206px!important;max-width:78vw;text-align:center}
+  /* radio hantée */
+  #radio{
+    position:fixed;left:22px;bottom:122px;z-index:6;max-width:min(380px,68vw);pointer-events:none;
+    opacity:0;transition:opacity .4s;padding:8px 12px 9px;border-left:2px solid #a8281e;
+    background:rgba(7,8,10,.62);backdrop-filter:blur(6px);border-radius:0 2px 2px 0;
+    font-size:11px;letter-spacing:.07em;line-height:1.6;color:#cfc6b8;text-shadow:0 1px 6px #000;
+  }
+  #radio.on{opacity:1}
+  #radio .rid{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#8d8880;margin-bottom:4px}
+  #radio .led{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:7px;vertical-align:1px;
+    background:#ff4a3a;box-shadow:0 0 7px #ff4a3a;animation:ledb 1.15s infinite}
+  @keyframes ledb{0%,100%{opacity:.2}50%{opacity:1}}
+  #panic{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .45s;
+    background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 36%,rgba(46,0,0,.42) 80%,rgba(0,0,0,.9) 100%)}
+  #hand{position:fixed;inset:0;z-index:19;pointer-events:none;display:none;overflow:hidden}
+  #hand canvas{position:absolute;right:-7vw;bottom:-11vh;width:min(94vw,780px);height:auto;
+    will-change:transform,opacity;filter:contrast(1.22) saturate(.6) brightness(1.04) drop-shadow(0 0 30px #000)}
+  #ghostline{position:fixed;left:50%;top:43%;z-index:18;pointer-events:none;display:none;
+    transform:translate(-50%,-50%);font-size:clamp(13px,2.6vw,22px);letter-spacing:.34em;text-transform:uppercase;
+    color:#cf4034;text-shadow:0 0 20px #000,0 0 6px #2a0000;opacity:.9;white-space:nowrap}
+  .touch #radio{left:12px;bottom:200px;max-width:58vw;font-size:10px}
+  .touch #hand canvas{width:92vw;right:-12vw;bottom:-3vh}
 </style>
 </head>
 <body>
@@ -147,6 +169,9 @@
   <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · E maintenir</div>
 </div>
 <div id="use"><div class="lbl" id="useLbl">Maintenir E</div><div class="bar"><i id="useBar"></i></div></div>
+<div id="radio"><div class="rid"><span class="led"></span>radio — canal 7</div><div id="radioTxt"></div></div>
+<div id="panic"></div>
+<div id="ghostline">ne regarde pas derrière</div>
 
 <div class="screen hidden" id="start">
   <div class="card">
@@ -156,7 +181,8 @@
       Retrouvez-les dans le noir, puis rejoignez la sortie au fond du hall.
       Si le courant tombe, trouvez la génératrice et redémarrez-la.
       Derrière la porte, le couloir de service mène au monte-charge.
-      La lampe s'use : ramassez des piles. En bas, une trappe blindée ferme le tunnel du parking.</p>
+      La lampe s'use : ramassez des piles. En bas, une trappe blindée ferme le tunnel du parking.
+      Une radio grésille sur le canal 7 : écoutez-la, elle sait des choses. Cinq notes traînent dans le noir.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
       <kbd>Maj</kbd><span>Courir</span>
@@ -185,10 +211,11 @@
   <div class="card">
     <div class="kicker">Chapitre 5 — dehors</div>
     <h1>L'air libre.</h1>
-    <p class="lede" style="margin:12px auto 0;max-width:40ch">La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.</p>
+    <p class="lede" id="winLede" style="margin:12px auto 0;max-width:40ch">La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.</p>
     <div class="stat">
       <div>Temps<b id="winTime">00:00</b></div>
       <div>Fusibles<b>3/3</b></div>
+      <div>Notes<b id="winNotes">0/5</b></div>
       <div>Tunnel<b>OK</b></div>
     </div>
     <button id="again">Rejouer</button>
@@ -1400,7 +1427,8 @@ const notes = [
   { x: -9.0, z: 0.4, text: 'Note : « La lampe tient quatre minutes. Les piles sont dans les casiers. »', done: false },
   { x: 2.4, z: -75.0, text: "Note : « La trappe du quai mène au parking. Il faut la manivelle. »", done: false },
   { x: 57.6, z: -17.0, text: 'Note : « Ils ont fermé le tunnel après le dernier accident. »', done: false },
-  { x: 62.4, z: -41.0, text: 'Note griffée : « Ça descend derrière toi. Ne te retourne pas. »', done: false }
+  { x: 62.4, z: -41.0, text: 'Note griffée : « Ça descend derrière toi. Ne te retourne pas. »', done: false },
+  { x: 6.2, z: 10.4, text: "Note du gardien : « Le 7 ne répond plus. La radio parle toute seule la nuit. Ne touche pas au canal 7. »", done: false }
 ];
 
 const bunkerGroup = new THREE.Group();
@@ -1588,7 +1616,7 @@ function openHatch() {
   const ol = document.getElementById('objLine');
   ol.textContent = 'Passez la trappe — parking -4';
   ol.classList.remove('amber');
-  scare(1); figureAhead(3.4);
+  grabScare(); figureAhead(3.4);
   toast("La trappe cède. De l'air froid monte du parking.");
 }
 
@@ -2892,6 +2920,48 @@ function screamVoice() {
   ns.start();
 }
 
+/* la main : craquements d'os, grincement mouillé, crissement aigu */
+function handScreech() {
+  if (!actx || muted) return;
+  const t = actx.currentTime, dur = 0.75;
+  for (let i = 0; i < 4; i++) {
+    const at = t + i * 0.075 + Math.random() * 0.03;
+    const n = Math.floor(actx.sampleRate * 0.05);
+    const buf = actx.createBuffer(1, n, actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3);
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = 1700 + Math.random() * 2100; bp.Q.value = 2.2;
+    const g = actx.createGain(); g.gain.value = 0.5;
+    src.connect(bp); bp.connect(g); g.connect(sfxBus);
+    const w = actx.createGain(); w.gain.value = 0.5; g.connect(w); w.connect(reverb);
+    src.start(at);
+  }
+  // grincement humide qui descend
+  const o = actx.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(38, t + dur);
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  const og = actx.createGain(); og.gain.value = 0.14;
+  o.connect(lp); lp.connect(og); og.connect(sfxBus);
+  o.start(t); o.stop(t + dur);
+  // crissement qui monte
+  for (const [f, v] of [[2100, 0.055], [2650, 0.04], [3350, 0.028]]) {
+    const s = actx.createOscillator(); s.type = 'sawtooth';
+    s.frequency.setValueAtTime(f, t);
+    s.frequency.exponentialRampToValueAtTime(f * 1.45, t + 0.3);
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = f; bp.Q.value = 6;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    s.connect(bp); bp.connect(g); g.connect(sfxBus);
+    const w = actx.createGain(); w.gain.value = 0.8; g.connect(w); w.connect(reverb);
+    s.start(t); s.stop(t + 0.5);
+  }
+}
+
 /* bruitages : métal, relais, électrique */
 function sfxKeypad() {
   if (!actx || muted) return;
@@ -3291,6 +3361,156 @@ function scare(power = 1) {
   musicSetTension(1);
 }
 
+/* ================================================================== *
+ *  La main — deuxième screamer : une main pâle jaillit de l'écran
+ * ================================================================== */
+const handEl = document.createElement('div');
+handEl.id = 'hand';
+const handOpen = document.createElement('canvas');
+const handClaw = document.createElement('canvas');
+handEl.appendChild(handOpen);
+handEl.appendChild(handClaw);
+document.body.appendChild(handEl);
+
+function paintHand(cv, claw) {
+  const S = 640;
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  // peau : cireuse, verte-grise, tachée
+  const skin = g.createRadialGradient(S * 0.52, S * 0.56, S * 0.04, S * 0.52, S * 0.56, S * 0.62);
+  skin.addColorStop(0, '#efe8d8');
+  skin.addColorStop(0.42, '#c9bfa9');
+  skin.addColorStop(0.78, '#8a8170');
+  skin.addColorStop(1, '#4a4439');
+  const palmX = S * 0.56, palmY = S * 0.61;
+  // avant-bras qui sort du coin
+  g.save();
+  g.translate(palmX + 70, palmY + 90);
+  g.rotate(0.62);
+  g.fillStyle = '#7c7464';
+  g.beginPath(); g.moveTo(-96, 0); g.lineTo(96, 0); g.lineTo(64, 320); g.lineTo(-64, 320); g.closePath(); g.fill();
+  const wg = g.createLinearGradient(-96, 0, 96, 0);
+  wg.addColorStop(0, 'rgba(20,18,14,.55)'); wg.addColorStop(0.5, 'rgba(20,18,14,0)'); wg.addColorStop(1, 'rgba(20,18,14,.55)');
+  g.fillStyle = wg; g.fillRect(-96, 0, 192, 320);
+  g.restore();
+  // paume
+  g.save();
+  g.translate(palmX, palmY);
+  g.rotate(-0.38);
+  g.fillStyle = skin;
+  g.beginPath(); g.ellipse(0, 30, 132, 150, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(28,24,18,.4)'; g.lineWidth = 3;
+  g.beginPath(); g.ellipse(0, 30, 125, 143, 0, 0.4, 2.9); g.stroke();
+  // plis de la paume
+  g.strokeStyle = 'rgba(40,34,26,.5)'; g.lineWidth = 4; g.lineCap = 'round';
+  for (const [x0, y0, x1, y1, x2, y2] of [[-78, 20, -20, 44, 30, 26], [-70, 74, -14, 92, 44, 66], [-40, 116, 10, 122, 62, 100]]) {
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke();
+  }
+  // veines
+  g.strokeStyle = 'rgba(48,62,74,.35)'; g.lineWidth = 2.6;
+  for (const [x0, y0, x1, y1] of [[-58, -50, -16, 40], [42, -58, 30, 30], [-6, -66, 6, 24]]) {
+    g.beginPath(); g.moveTo(x0, y0);
+    g.bezierCurveTo(x0 + 14, y0 + 40, x1 - 12, y1 - 30, x1, y1); g.stroke();
+  }
+  g.restore();
+  // doigts : cinq segments, longs et maigres, qui se referment en griffe
+  const fingers = [
+    { a: -2.86, len: [96, 84, 66], w: 25 },
+    { a: -2.51, len: [112, 96, 74], w: 27 },
+    { a: -2.19, len: [108, 94, 72], w: 26 },
+    { a: -1.90, len: [92, 80, 62], w: 23 },
+    { a: -1.34, len: [82, 70, 52], w: 29 }
+  ];
+  for (const f of fingers) {
+    let x = palmX + Math.cos(f.a) * 92, y = palmY + Math.sin(f.a) * 92 + 24;
+    let ang = f.a;
+    for (let s = 0; s < 3; s++) {
+      if (s > 0) ang += (claw ? 0.62 : 0.17) * (f.a > -1.6 ? -1 : 1);
+      const len = f.len[s] * (claw && s > 0 ? 0.9 : 1);
+      const nx = x + Math.cos(ang) * len, ny = y + Math.sin(ang) * len;
+      g.lineCap = 'round';
+      g.strokeStyle = '#3c372e'; g.lineWidth = f.w - s * 4 + 5;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      g.strokeStyle = skin; g.lineWidth = f.w - s * 4;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      g.strokeStyle = 'rgba(30,26,20,.35)'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      // articulation noueuse
+      g.fillStyle = '#8e8573';
+      g.beginPath(); g.arc(x, y, (f.w - s * 4) * 0.62, 0, 7); g.fill();
+      // ongle noir
+      if (s === 2) {
+        g.save(); g.translate(nx, ny); g.rotate(ang + Math.PI / 2);
+        g.fillStyle = '#171410';
+        g.beginPath(); g.ellipse(0, -6, 6.5, 13, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(220,214,198,.25)';
+        g.beginPath(); g.ellipse(-2, -9, 2.4, 5.5, 0, 0, 7); g.fill();
+        g.restore();
+      }
+      x = nx; y = ny;
+    }
+  }
+  // crasse et taches
+  for (let i = 0; i < 150; i++) {
+    g.fillStyle = 'rgba(' + (Math.random() < 0.65 ? '24,20,16' : '58,20,16') + ',' + (0.04 + Math.random() * 0.12) + ')';
+    g.beginPath();
+    g.ellipse(Math.random() * S, Math.random() * S, 2 + Math.random() * 20, 2 + Math.random() * 12, Math.random() * 3, 0, 7);
+    g.fill();
+  }
+  // grain
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '255,255,255' : '0,0,0') + ',' + (Math.random() * 0.07) + ')';
+    g.fillRect(Math.random() * S, Math.random() * S, 1.6, 1.6);
+  }
+  // assombrissement des bords
+  const vg = g.createRadialGradient(S * 0.54, S * 0.56, S * 0.26, S * 0.54, S * 0.56, S * 0.66);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.78, 'rgba(0,0,0,.14)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, S, S);
+}
+paintHand(handOpen, false);
+paintHand(handClaw, true);
+
+let handRaf = 0, handStartT = 0, handCool = 0, handGoing = false;
+function grabScare() {
+  if (!running || handCool > 0 || won) return;
+  handCool = 30 + Math.random() * 20;
+  scareCool = Math.max(scareCool, 9);
+  if (handRaf) cancelAnimationFrame(handRaf);
+  handEl.style.display = 'block';
+  handOpen.style.opacity = '1';
+  handClaw.style.opacity = '0';
+  handStartT = performance.now();
+  handGoing = true;
+  handRaf = requestAnimationFrame(handStep);
+  handScreech();
+  shake = Math.max(shake, 1.35);
+  torchFlicker = Math.max(torchFlicker, 1.3);
+  worldGlitch(0.4);
+  musicSetTension(1);
+  if (panicEl) panicEl.style.opacity = '0.85';
+}
+function handStep() {
+  const t = (performance.now() - handStartT) / 1000;
+  handRaf = 0;
+  if (!handGoing || t > 0.84) {
+    handGoing = false;
+    handEl.style.display = 'none';
+    return;
+  }
+  handRaf = requestAnimationFrame(handStep);
+  const inK = Math.min(1, t / 0.085);
+  const out = t > 0.56 ? Math.max(0, 1 - (t - 0.56) / 0.24) : 1;
+  const scale = 0.7 + inK * 0.5 + (t > 0.09 && t < 0.52 ? Math.random() * 0.1 : 0);
+  const jx = (Math.random() * 30 - 15) * out, jy = (Math.random() * 22 - 11) * out;
+  const rot = (Math.random() * 12 - 6) + (1 - inK) * 20;
+  handOpen.style.transform = 'translate(' + jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px) scale(' + scale.toFixed(2) + ') rotate(' + rot.toFixed(1) + 'deg)';
+  handClaw.style.transform = 'translate(' + (-jx * 0.7).toFixed(1) + 'px,' + jy.toFixed(1) + 'px) scale(' + (scale * 1.03).toFixed(2) + ') rotate(' + (-rot * 0.7).toFixed(1) + 'deg)';
+  const clawOn = t > 0.1 && Math.random() < 0.55;
+  handOpen.style.opacity = clawOn ? '0' : String(out);
+  handClaw.style.opacity = clawOn ? String(out) : '0';
+}
+
 /* copies rouges/cyan de la silhouette, comme le dédoublement du screamer */
 const echoes = [];
 function spawnEchoes(src, dur = 0.38) {
@@ -3394,6 +3614,7 @@ function stalkerSpawn() {
 
 function updateFear(dt) {
   scareCool = Math.max(0, scareCool - dt);
+  handCool = Math.max(0, handCool - dt);
   if (torchFlicker > 0) {
     torchFlicker = Math.max(0, torchFlicker - dt);
     flash.intensity = torchOn ? 260 * (0.25 + Math.random() * 0.75) : 0;
@@ -3525,7 +3746,8 @@ function updateFear(dt) {
       stalker.g.position.z -= (dz / d) * 0.7 * dt;
     } else {
       stalker.on = false; stalker.g.visible = false;
-      scare(1); stalkerCool = 18 + Math.random() * 10;
+      if (Math.random() < 0.55) grabScare(); else scare(1);
+      stalkerCool = 18 + Math.random() * 10;
     }
   }
   // la lampe lâche par moments
@@ -3547,7 +3769,16 @@ function updateFear(dt) {
       sfxClick();
     }
   }
-  if (scareCool === 0 && chapter >= 2 && Math.random() < dt * 0.02) scare(0.8);
+  // la main jaillit du tunnel et, plus rarement, dans le noir
+  if (chapter === 8 && tunnelTeleported && !scareFlags.hand8 && player.pos.z < -30) {
+    scareFlags.hand8 = 1;
+    grabScare();
+  }
+  if (chapter >= 6 && Math.random() < dt * 0.004) grabScare();
+  radioTick(dt);
+  ghostTick(dt);
+  panicTick(dt);
+  if (scareCool === 0 && handCool === 0 && chapter >= 2 && Math.random() < dt * 0.02) scare(0.8);
 }
 
 /* ================================================================== *
@@ -3767,6 +3998,125 @@ function toast(msg, ms = 2300) {
   toastEl.style.opacity = '1';
   clearTimeout(toastT);
   toastT = setTimeout(() => { toastEl.style.opacity = '0'; }, ms);
+}
+
+/* ================================================================== *
+ *  Radio hantée, lignes fantômes, peur au bord de l'écran
+ * ================================================================== */
+const panicEl = document.getElementById('panic');
+const radioEl = document.getElementById('radio');
+const radioTxt = document.getElementById('radioTxt');
+const ghostEl = document.getElementById('ghostline');
+let radioHideT = 0, radioTypeT = 0, radioNext = 34 + Math.random() * 24;
+let ghostNext = 88 + Math.random() * 50, ghostJitT = 0, panicV = 0;
+
+const RADIO_AMBIENT = [
+  '… les portes se sont refermées seules.',
+  '… ne comptez pas les couloirs.',
+  '… il marche quand la lampe est éteinte.',
+  '… vous avez entendu la trappe ?',
+  '… sept. toujours sept.',
+  '… on vous voit dans le couloir.',
+  '… ne répondez pas.',
+  '… la nuit ne finit pas ici.',
+  '… le quai respire. vous aussi.',
+  '… trois fusibles. il en manquera un.',
+  '… laissez la lampe allumée. pour lui.',
+  '… vous êtes plus bas que vous ne croyez.'
+];
+const GHOST_LINES = ['ne regarde pas derrière', 'tu es encore là', 'on t\'attend', 'la porte se ferme', '7', 'il descend'];
+
+function radioSay(text, ms = 6400) {
+  if (!radioEl || !radioTxt) return;
+  clearTimeout(radioHideT);
+  clearInterval(radioTypeT);
+  radioTxt.textContent = '';
+  radioEl.classList.add('on');
+  let i = 0;
+  radioTypeT = setInterval(() => {
+    i += 1;
+    radioTxt.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(radioTypeT);
+  }, 27);
+  if (actx && !muted) {
+    sfxStatic();
+    tone(780, 0.05, 0.025, 'square', 560);
+  }
+  radioHideT = setTimeout(() => { radioEl.classList.remove('on'); }, ms);
+}
+
+function radioTick(dt) {
+  if (!running || won) return;
+  if (!scareFlags.radOpen && elapsed > 26) {
+    scareFlags.radOpen = 1;
+    radioSay('… canal 7, entrepôt 12. quelqu\'un me reçoit ?');
+  }
+  if (!scareFlags.radFuse && fusesFound >= 1) {
+    scareFlags.radFuse = 1;
+    radioSay('… un fusible. il en reste deux. dépêchez-vous.');
+  }
+  if (!scareFlags.rad7 && chapter === 7 && descentTeleported) {
+    scareFlags.rad7 = 1;
+    radioSay('… quai moins trois. le pont roulant ne doit pas bouger.');
+  }
+  if (!scareFlags.rad8 && chapter === 8 && tunnelTeleported) {
+    scareFlags.rad8 = 1;
+    radioSay('… la trappe du fond. faites vite. il descend avec vous.');
+  }
+  radioNext -= dt;
+  if (radioNext <= 0) {
+    radioNext = 46 + Math.random() * 42;
+    const pool = RADIO_AMBIENT.filter((_, i) => i !== scareFlags.lastRadio);
+    const k = (Math.random() * pool.length) | 0;
+    scareFlags.lastRadio = k;
+    radioSay(pool[k]);
+  }
+}
+
+function ghostLine(text, dur = 950) {
+  if (!ghostEl) return;
+  ghostEl.textContent = text;
+  ghostEl.style.display = 'block';
+  clearInterval(ghostJitT);
+  ghostJitT = setInterval(() => {
+    ghostEl.style.transform = 'translate(-50%,-50%) translate(' + ((Math.random() * 10 - 5) | 0) + 'px,' + ((Math.random() * 8 - 4) | 0) + 'px)';
+    ghostEl.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+  }, 46);
+  setTimeout(() => {
+    clearInterval(ghostJitT);
+    ghostEl.style.display = 'none';
+  }, dur);
+  if (actx && !muted) whisper();
+}
+
+function ghostTick(dt) {
+  if (!running || won || chapter < 2) return;
+  ghostNext -= dt;
+  if (ghostNext <= 0) {
+    ghostNext = 96 + Math.random() * 90;
+    ghostLine(GHOST_LINES[(Math.random() * GHOST_LINES.length) | 0], 780 + Math.random() * 420);
+    worldGlitch(0.16);
+  }
+}
+
+/* peur : les bords de l'écran se referment, respiration qui s'accélère */
+let panicBreath = 4;
+function panicTick(dt) {
+  const dS = stalker.on ? Math.hypot(stalker.g.position.x - player.pos.x, stalker.g.position.z - player.pos.z) : 99;
+  let target = 0.08 + musicTension * 0.34;
+  if (dS < 10) target += (1 - dS / 10) * 0.36;
+  if (!torchOn) target += 0.09;
+  if (figures.length) target += 0.12;
+  target = Math.min(0.88, target);
+  panicV += (target - panicV) * Math.min(1, dt * 1.3);
+  panicEl.style.opacity = panicV.toFixed(2);
+  if (actx && running) {
+    panicBreath -= dt;
+    if (panicBreath <= 0) {
+      panicBreath = panicV > 0.5 ? 3.4 : 7 + Math.random() * 5;
+      if (panicV > 0.35) sfxBreath();
+    }
+  }
 }
 
 /* ================================================================== *
@@ -4104,6 +4454,17 @@ function winGame() {
   elUse.classList.remove('on');
   alarmLight.intensity = 0;
   document.getElementById('winTime').textContent = fmt(elapsed);
+  const foundNotes = notes.filter(n => n.done).length;
+  const wn = document.getElementById('winNotes');
+  if (wn) wn.textContent = foundNotes + '/' + notes.length;
+  const wl = document.getElementById('winLede');
+  if (wl) {
+    wl.textContent = foundNotes >= notes.length
+      ? "La trappe est ouverte. Toutes les notes sont en poche. Vous savez maintenant ce qui est resté en bas — et il sait que vous partez."
+      : "La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.";
+  }
+  ghostNext = 999;
+  if (panicEl) panicEl.style.opacity = '0';
   elWin.classList.remove('hidden');
   elHud.classList.remove('on');
   elCross.classList.remove('on');
@@ -4209,6 +4570,11 @@ window.__dbg.face = on => {
 };
 window.__dbg.scareCool = () => +scareCool.toFixed(1);
 window.__dbg.figureAt = (x, z) => figure(x, z, 8);
+window.__dbg.grab = () => { handCool = 0; grabScare(); };
+window.__dbg.hand = () => ({ on: handGoing, cool: +handCool.toFixed(1) });
+window.__dbg.radio = txt => radioSay(txt || '… test du canal 7.', 5000);
+window.__dbg.ghost = txt => ghostLine(txt || 'ne regarde pas derrière');
+window.__dbg.panic = () => +panicV.toFixed(2);
 
 /* qualité : performance / fluide / belle */
 const QUALITY = [
@@ -4248,6 +4614,32 @@ function applyQuality() {
   qualityBtn.textContent = 'Qualité : ' + q.name;
 }
 qualityBtn.addEventListener('click', () => { qLevel = (qLevel + 1) % 3; applyQuality(); });
+
+/* easter egg : sept tapes sur l'horloge ouvrent le vrai canal 7 */
+(function secretClock() {
+  const clockEl = document.getElementById('clock');
+  if (!clockEl) return;
+  clockEl.style.pointerEvents = 'auto';
+  clockEl.style.cursor = 'pointer';
+  let taps = 0, first = 0;
+  clockEl.addEventListener('click', () => {
+    if (!running) return;
+    const now = performance.now();
+    if (now - first > 6000) { taps = 0; first = now; }
+    taps++;
+    if (actx) sfxClick();
+    if (taps >= 7) {
+      taps = 0;
+      radioSay('… vous avez trouvé le canal. il sait que vous écoutez.', 7000);
+      ghostLine('il sait', 1100);
+      worldGlitch(0.3);
+      whisper();
+      shake = Math.max(shake, 0.35);
+    } else if (taps >= 4 && actx) {
+      sfxStatic();
+    }
+  });
+})();
 applyQuality();
 window.__dbg.setQuality = n => { qLevel = n; applyQuality(); };
 

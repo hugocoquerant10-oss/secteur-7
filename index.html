@@ -127,6 +127,7 @@
   .touch button#enter,.touch button#resume,.touch button#again{padding:12px 26px}
   html,body{touch-action:manipulation;overscroll-behavior:none}
   .touch #app canvas{touch-action:none}
+  .touch .toast{bottom:206px!important;max-width:78vw;text-align:center}
 </style>
 </head>
 <body>
@@ -2597,6 +2598,7 @@ let toastEl = null, toastT = 0;
 function toast(msg) {
   if (!toastEl) {
     toastEl = document.createElement('div');
+    toastEl.className = 'toast';
     toastEl.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 16px;' +
       'border-radius:2px;background:rgba(8,9,11,.7);border:1px solid rgba(233,228,218,.12);font-size:12px;' +
       'letter-spacing:.06em;color:#d9d2c6;opacity:0;transition:opacity .3s;pointer-events:none;backdrop-filter:blur(7px)';

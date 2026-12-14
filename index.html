@@ -2840,6 +2840,58 @@ function screamSting() {
   tone(42, 1.0, 0.2, 'sine', 28);
 }
 
+/* cri hurlé du screamer : voix rauque qui monte puis retombe */
+function screamVoice() {
+  if (!actx || muted) return;
+  const t = actx.currentTime, dur = 0.9;
+  const out = actx.createGain(); out.gain.value = 0.42;
+  // saturation légère pour casser la voix
+  const shaper = actx.createWaveShaper();
+  const curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 2.4); }
+  shaper.curve = curve;
+  out.connect(shaper); shaper.connect(sfxBus);
+  const w = actx.createGain(); w.gain.value = 0.85; shaper.connect(w); w.connect(reverb);
+  // cordes vocales : dents de scie désaccordées avec tremblement rapide
+  for (const [det, lv] of [[1, 1], [1.035, 0.7], [0.5, 0.35]]) {
+    const o = actx.createOscillator(); o.type = 'sawtooth';
+    const f0 = 430 * det;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 1.95, t + 0.12);
+    o.frequency.exponentialRampToValueAtTime(f0 * 1.55, t + 0.55);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.72, t + dur);
+    const lfo = actx.createOscillator(); lfo.frequency.value = 11 + Math.random() * 4;
+    const lg = actx.createGain(); lg.gain.value = 28;
+    lfo.connect(lg); lg.connect(o.frequency);
+    const og = actx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.5 * lv, t + 0.02);
+    og.gain.setValueAtTime(0.42 * lv, t + 0.5);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    // résonances de la gorge
+    for (const [ff, q, gg] of [[860, 5, 1], [1750, 7, 0.85], [2950, 9, 0.55]]) {
+      const f = actx.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.value = ff * (0.9 + Math.random() * 0.2); f.Q.value = q;
+      const fg = actx.createGain(); fg.gain.value = gg;
+      o.connect(f); f.connect(fg); fg.connect(og);
+    }
+    og.connect(out);
+    o.start(t); o.stop(t + dur + 0.02); lfo.start(t); lfo.stop(t + dur + 0.02);
+  }
+  // souffle hurlé par-dessus
+  const n = Math.floor(actx.sampleRate * dur);
+  const buf = actx.createBuffer(1, n, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { const k = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.1) * (0.6 + 0.4 * Math.sin(i * 0.006)); }
+  const ns = actx.createBufferSource(); ns.buffer = buf;
+  const nb = actx.createBiquadFilter(); nb.type = 'bandpass'; nb.Q.value = 1.4;
+  nb.frequency.setValueAtTime(2900, t); nb.frequency.exponentialRampToValueAtTime(1200, t + dur);
+  const ng = actx.createGain(); ng.gain.value = 0.22;
+  ns.connect(nb); nb.connect(ng); ng.connect(out);
+  const nw = actx.createGain(); nw.gain.value = 0.6; ng.connect(nw); nw.connect(reverb);
+  ns.start();
+}
+
 /* bruitages : métal, relais, électrique */
 function sfxKeypad() {
   if (!actx || muted) return;
@@ -3233,6 +3285,7 @@ function scare(power = 1) {
     }, 170 + Math.random() * 120);
   }
   screamSting();
+  screamVoice();
   shake = Math.max(shake, 1.2 * power);
   torchFlicker = 1.6;
   musicSetTension(1);

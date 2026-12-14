@@ -1,0 +1,29 @@
+name: Import game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'import/trigger.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch game
+        run: |
+          curl -fsSL "https://secteur-7-tq0wu1-preview.freebuff.site/" -o index.html
+          ls -l index.html
+          head -c 80 index.html
+      - name: Commit
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add index.html
+          git commit -m "Ajout du jeu Secteur 7" || exit 0
+          git push

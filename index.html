@@ -37,6 +37,11 @@
   }
   .panel b{color:var(--ink);font-weight:500}
   .panel .amber{color:var(--amber)}
+  #obj .brow{display:flex;align-items:center;gap:9px;margin-top:7px;letter-spacing:.14em}
+  #obj .brow>span:first-child{flex:0 0 auto}
+  #obj .bbar{flex:1 1 auto;min-width:64px;height:3px;border-radius:2px;background:rgba(233,228,218,.18);overflow:hidden}
+  #obj .bbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f0c987,#ffe6b0)}
+  #obj .bbar.low i{background:#d9482c}
   #obj{top:22px;left:22px}
   #clock{top:22px;right:22px;font-variant-numeric:tabular-nums}
   #hint{
@@ -118,7 +123,7 @@
   .touch #hint{display:none}
   .touch #obj{top:12px;left:12px;font-size:9.5px;padding:8px 10px;max-width:64vw;line-height:1.55}
   .touch #clock{top:12px;right:12px;font-size:10px;padding:8px 10px}
-  .touch #quality{right:12px;top:64px;bottom:auto;font-size:9px;padding:7px 9px}
+  .touch #quality{right:12px;top:112px;bottom:auto;font-size:9px;padding:7px 9px}
   .touch #use{bottom:188px;width:min(66vw,280px)}
   .touch .screen{padding:14px;overflow-y:auto}
   .touch .lede{font-size:12.5px;line-height:1.65;margin:12px 0 18px}
@@ -137,7 +142,7 @@
 <div id="cross"></div>
 
 <div id="hud">
-  <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span></div>
+  <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span><div class="brow"><span>lampe</span><span class="bbar"><i id="batBar"></i></span></div></div>
   <div class="panel" id="clock"><b id="timer">00:00</b></div>
   <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · E maintenir</div>
 </div>
@@ -150,7 +155,8 @@
     <p class="lede">La porte de service est verrouillée. Trois fusibles ont été retirés du tableau.
       Retrouvez-les dans le noir, puis rejoignez la sortie au fond du hall.
       Si le courant tombe, trouvez la génératrice et redémarrez-la.
-      Derrière la porte, le couloir de service mène au monte-charge.</p>
+      Derrière la porte, le couloir de service mène au monte-charge.
+      La lampe s'use : ramassez des piles. En bas, une trappe blindée ferme le tunnel du parking.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
       <kbd>Maj</kbd><span>Courir</span>
@@ -177,13 +183,13 @@
 
 <div class="screen hidden" id="win">
   <div class="card">
-    <div class="kicker">Chapitre 4 — dehors</div>
-    <h1>Le quai.</h1>
-    <p class="lede" style="margin:12px auto 0;max-width:38ch">Le pont roulant a dégagé le passage. L'air froid de la nuit entre par la porte de secours.</p>
+    <div class="kicker">Chapitre 5 — dehors</div>
+    <h1>L'air libre.</h1>
+    <p class="lede" style="margin:12px auto 0;max-width:40ch">La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.</p>
     <div class="stat">
       <div>Temps<b id="winTime">00:00</b></div>
       <div>Fusibles<b>3/3</b></div>
-      <div>Quai -3<b>OK</b></div>
+      <div>Tunnel<b>OK</b></div>
     </div>
     <button id="again">Rejouer</button>
   </div>
@@ -1379,6 +1385,325 @@ function updateQuai(dt) {
     }
   }
   updateCrane(dt);
+}
+
+/* ================================================================== *
+ *  Chapitre 5 : sous-sol — tunnel d'évacuation
+ * ================================================================== */
+const TUN_X = 60, TUN_Z0 = 5.6, TUN_Z1 = -49.6, TUN_H = 4.2;
+let tunnelT = 0, tunnelTeleported = false;
+let hatchOpen = false, hatchHold = 0, hatchCol = null, hatchWheel = null, hatchDoor = null;
+let crankTaken = false, crankMesh = null;
+let nextTunSteps = 0, nextTunClang = 0, nextBreath = 0;
+const bunkerLamps = [], batts = [];
+const notes = [
+  { x: -9.0, z: 0.4, text: 'Note : « La lampe tient quatre minutes. Les piles sont dans les casiers. »', done: false },
+  { x: 2.4, z: -75.0, text: "Note : « La trappe du quai mène au parking. Il faut la manivelle. »", done: false },
+  { x: 57.6, z: -17.0, text: 'Note : « Ils ont fermé le tunnel après le dernier accident. »', done: false },
+  { x: 62.4, z: -41.0, text: 'Note griffée : « Ça descend derrière toi. Ne te retourne pas. »', done: false }
+];
+
+const bunkerGroup = new THREE.Group();
+bunkerGroup.visible = false;
+scene.add(bunkerGroup);
+
+const bFloor = mat(CONC, CONC_N, 8, 10, { color: 0x7a786f, roughness: 0.9, metalness: 0.05, envMapIntensity: 0.22 });
+const bWall = new THREE.MeshStandardMaterial({ color: 0x4e4b46, roughness: 0.94, envMapIntensity: 0.09 });
+const bRust = new THREE.MeshStandardMaterial({ color: 0x4a3423, roughness: 0.84, metalness: 0.4, envMapIntensity: 0.25 });
+const bBulb = new THREE.MeshStandardMaterial({ color: 0x14140f, emissive: 0xffcf9a, emissiveIntensity: 0.03, roughness: 0.5 });
+const bAmb = new THREE.AmbientLight(0x2a3038, 0.3);
+bunkerGroup.add(bAmb);
+
+function tbox(w, h, d, x, y, z, m, ry = 0, collide = true) {
+  const msh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  msh.position.set(x, y + h / 2, z);
+  msh.rotation.y = ry;
+  msh.receiveShadow = true;
+  bunkerGroup.add(msh);
+  if (collide) {
+    const cs = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+    const ex = (cs * w + sn * d) / 2 + 0.01, ez = (sn * w + cs * d) / 2 + 0.01;
+    colliders.push(new THREE.Box3(new THREE.Vector3(x - ex, y, z - ez), new THREE.Vector3(x + ex, y + h, z + ez)));
+  }
+  return msh;
+}
+
+function addBatt(x, y, z, parent) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.26, 12),
+    new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.6, metalness: 0.45 }));
+  g.add(body);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.06, 12),
+    new THREE.MeshStandardMaterial({ color: 0xe0b23c, emissive: 0xffb43c, emissiveIntensity: 1.5, roughness: 0.4 }));
+  band.position.y = 0.06; g.add(band);
+  g.position.set(x, y, z);
+  (parent || scene).add(g);
+  batts.push({ g, x, y, z, taken: false });
+}
+
+(function buildTunnel() {
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 56.4), bFloor);
+  f.rotation.x = -Math.PI / 2; f.position.set(TUN_X, 0.004, -22.2); f.receiveShadow = true;
+  bunkerGroup.add(f);
+  const cl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 56.4),
+    new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.98, envMapIntensity: 0.04 }));
+  cl.rotation.x = Math.PI / 2; cl.position.set(TUN_X, TUN_H, -22.2); bunkerGroup.add(cl);
+
+  // murs : couloir fermé, trappe au fond
+  tbox(0.7, TUN_H, 56.4, TUN_X - 4.3, 0, -22.2, bWall);
+  tbox(0.7, TUN_H, 56.4, TUN_X + 4.3, 0, -22.2, bWall);
+  tbox(8.6, TUN_H, 0.7, TUN_X, 0, TUN_Z0 + 0.35, bWall);
+  tbox(2.8, TUN_H, 0.7, TUN_X - 2.9, 0, TUN_Z1, bWall);
+  tbox(2.8, TUN_H, 0.7, TUN_X + 2.9, 0, TUN_Z1, bWall);
+  tbox(3.0, TUN_H - 2.3, 0.7, TUN_X, 2.3, TUN_Z1, bWall, 0, false);
+
+  // poutres, piliers, conduites
+  for (let z = -2; z > -48; z -= 7.6) {
+    tbox(8.4, 0.3, 0.34, TUN_X, 3.5, z, bRust, 0, false);
+    tbox(0.34, TUN_H, 0.34, TUN_X - 3.9, 0, z, bWall, 0, false);
+    tbox(0.34, TUN_H, 0.34, TUN_X + 3.9, 0, z, bWall, 0, false);
+  }
+  for (const [ox, r, m] of [[-3.2, 0.13, bRust], [-2.7, 0.09, matSteel], [3.1, 0.11, bRust]]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 56, 10), m);
+    p.rotation.x = Math.PI / 2; p.position.set(TUN_X + ox, TUN_H - 0.28, -22.2);
+    bunkerGroup.add(p);
+  }
+  for (let i = 0; i < 9; i++) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.1 + Math.random() * 0.6, 5), matDark);
+    c.position.set(TUN_X + (i % 2 ? 2.6 : -2.6), TUN_H - 0.75, -4 - i * 5.1);
+    c.rotation.z = (Math.random() - 0.5) * 0.2;
+    bunkerGroup.add(c);
+  }
+
+  // flaques
+  for (const [px, pz, w] of [[-1.6, -8.4, 2.2], [1.8, -24.6, 1.8], [-2.2, -36.5, 2.6], [0.6, -46.0, 2.0]]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.3, w),
+      new THREE.MeshStandardMaterial({ color: 0x131b20, roughness: 0.16, metalness: 0.25, transparent: true, opacity: 0.6, depthWrite: false }));
+    p.rotation.x = -Math.PI / 2; p.rotation.z = Math.random() * 3;
+    p.position.set(TUN_X + px, 0.012, pz); bunkerGroup.add(p);
+  }
+
+  // casiers, caisses, fûts
+  for (let i = 0; i < 4; i++) tbox(0.55, 1.95, 0.6, TUN_X - 3.5, 0, -14.5 - i * 0.64, matMetal);
+  tbox(0.9, 0.9, 0.9, TUN_X + 2.7, 0, -34.4, matCard, 0.2);
+  tbox(0.9, 0.9, 0.9, TUN_X + 2.7, 0.9, -34.4, matCard, -0.1, false);
+  const barrel = (x, z) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.94, 20), matBarrel);
+    b.position.set(x, 0.47, z); bunkerGroup.add(b);
+    colliders.push(new THREE.Box3(new THREE.Vector3(x - 0.34, 0, z - 0.34), new THREE.Vector3(x + 0.34, 0.95, z + 0.34)));
+  };
+  barrel(TUN_X - 3.1, -27.0); barrel(TUN_X + 3.0, -41.4); barrel(TUN_X + 2.6, -42.4);
+
+  // lampes du tunnel
+  for (let i = 0; i < 3; i++) {
+    const lz = -6.5 - i * 16;
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.55, 0.3, 14, 1, true), matDark);
+    shade.position.set(TUN_X, 3.9, lz); bunkerGroup.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), bBulb);
+    bulb.position.set(TUN_X, 3.76, lz); bunkerGroup.add(bulb);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.45, 5), matDark);
+    cord.position.set(TUN_X, 4.1, lz); bunkerGroup.add(cord);
+    let pl = null;
+    if (i < 2) {
+      pl = new THREE.PointLight(0xffcf9a, 9, 17, 2);
+      pl.position.set(TUN_X, 3.55, lz); bunkerGroup.add(pl);
+    }
+    bunkerLamps.push({ light: pl, ph: i * 2.1 });
+  }
+
+  // trappe blindée
+  hatchDoor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.3, 0.16), matMetal);
+  hatchDoor.position.set(TUN_X, 1.15, TUN_Z1 + 0.36); bunkerGroup.add(hatchDoor);
+  for (const sx of [-1.1, 1.1]) tbox(0.14, 2.4, 0.24, TUN_X + sx, 0, TUN_Z1 + 0.36, bRust, 0, false);
+  for (let i = 0; i < 4; i++) tbox(2.4, 0.04, 0.18, TUN_X, 0.35 + i * 0.55, TUN_Z1 + 0.42, bRust, 0, false);
+  hatchWheel = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 22), bRust);
+  hatchWheel.add(ring);
+  for (const a of [0, Math.PI / 2]) {
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 0.05), bRust);
+    spoke.rotation.z = a; hatchWheel.add(spoke);
+  }
+  hatchWheel.position.set(TUN_X, 1.2, TUN_Z1 + 0.5);
+  bunkerGroup.add(hatchWheel);
+  hatchCol = new THREE.Box3(new THREE.Vector3(TUN_X - 1.35, 0, TUN_Z1 - 0.4), new THREE.Vector3(TUN_X + 1.35, 2.4, TUN_Z1 + 0.5));
+  colliders.push(hatchCol);
+
+  // panneau vert au-dessus de la trappe
+  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 128;
+  const sg = sc.getContext('2d');
+  sg.fillStyle = '#0b0f0d'; sg.fillRect(0, 0, 512, 128);
+  sg.strokeStyle = '#2f3d36'; sg.lineWidth = 6; sg.strokeRect(4, 4, 504, 120);
+  sg.textAlign = 'center'; sg.fillStyle = '#8effc0'; sg.font = '700 46px Helvetica,Arial,sans-serif';
+  sg.fillText('SORTIE', 256, 52);
+  sg.fillStyle = '#d8d2c4'; sg.font = '600 28px Helvetica,Arial,sans-serif';
+  sg.fillText('PARKING — NIVEAU -4', 256, 98);
+  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: st }));
+  sm.position.set(TUN_X, 3.0, TUN_Z1 + 0.42);
+  bunkerGroup.add(sm);
+  const gl = new THREE.PointLight(0x46ff96, 4, 12, 2);
+  gl.position.set(TUN_X, 2.5, TUN_Z1 + 1.1); bunkerGroup.add(gl);
+
+  // manivelle, sur une caisse
+  tbox(1.2, 0.95, 0.9, TUN_X + 2.4, 0, -30.0, qWood, 0.15);
+  crankMesh = new THREE.Group();
+  const cbar = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.07), matSteel);
+  crankMesh.add(cbar);
+  const cgrip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), bRust);
+  cgrip.position.set(0.26, 0.06, 0); cgrip.rotation.x = Math.PI / 2; crankMesh.add(cgrip);
+  crankMesh.position.set(TUN_X + 2.4, 1.02, -30.0);
+  bunkerGroup.add(crankMesh);
+
+  // piles et notes du tunnel
+  addBatt(TUN_X - 2.6, 0.3, -10.5, bunkerGroup);
+  addBatt(TUN_X + 2.9, 0.3, -33.2, bunkerGroup);
+  addBatt(TUN_X - 1.2, 0.3, -44.0, bunkerGroup);
+})();
+
+// piles dans le hall et sur le quai
+addBatt(-11.0, 0.35, 2.0, scene);
+addBatt(11.5, 0.35, 8.0, scene);
+addBatt(0.4, 0.35, -68.6, quaiGroup);
+
+function goTunnel() {
+  if (chapter === 8) return;
+  chapter = 8; tunnelT = 0; tunnelTeleported = false;
+  elUse.classList.remove('on');
+  document.getElementById('objTitle').textContent = 'trappe';
+  const ol = document.getElementById('objLine');
+  ol.textContent = 'Sous-sol — trouvez la manivelle';
+  ol.classList.add('amber');
+  sfxSlam(); whisper(); musicSetTension(0.95);
+  toast('Vous descendez. La porte se referme derrière vous.');
+}
+
+function openHatch() {
+  if (hatchOpen) return;
+  hatchOpen = true; hatchHold = 9;
+  if (hatchCol) { const i = colliders.indexOf(hatchCol); if (i >= 0) colliders.splice(i, 1); hatchCol = null; }
+  if (hatchDoor) hatchDoor.visible = false;
+  if (hatchWheel) hatchWheel.visible = false;
+  sfxGate(); bang();
+  document.getElementById('objTitle').textContent = 'sortie';
+  const ol = document.getElementById('objLine');
+  ol.textContent = 'Passez la trappe — parking -4';
+  ol.classList.remove('amber');
+  scare(1); figureAhead(3.4);
+  toast("La trappe cède. De l'air froid monte du parking.");
+}
+
+function updateBunker(dt) {
+  if (chapter !== 8) return;
+  tunnelT += dt;
+
+  // arrivée : fondu au noir, puis téléportation sous le quai
+  if (!tunnelTeleported) {
+    if (tunnelT > 0.4 && fadeEl) fadeEl.style.opacity = '1';
+    if (tunnelT > 1.5) {
+      tunnelTeleported = true;
+      player.pos.set(TUN_X, 0, 3.0); player.vel.set(0, 0, 0);
+      player.yaw = 0; player.pitch = 0;
+      bunkerGroup.visible = true;
+      quaiGroup.visible = false;
+      camera.position.set(player.pos.x, player.eye, player.pos.z);
+      if (fadeEl) fadeEl.style.opacity = '0';
+      sfxSlam(); sfxClang();
+    }
+    return;
+  }
+
+  // lampes qui lâchent
+  for (const L of bunkerLamps) {
+    if (!L.light) continue;
+    const n = Math.sin(elapsed * 17 + L.ph) * Math.sin(elapsed * 5.3 + L.ph);
+    L.light.intensity = n > 0.55 ? 1.5 : 10;
+  }
+  bBulb.emissiveIntensity = 0.5 + Math.abs(Math.sin(elapsed * 2.4)) * 1.5;
+
+  // manivelle
+  if (!crankTaken && crankMesh) {
+    crankMesh.rotation.y = elapsed * 0.6;
+    if (Math.hypot(player.pos.x - crankMesh.position.x, player.pos.z - crankMesh.position.z) < 1.6) {
+      crankTaken = true; crankMesh.visible = false;
+      sfxFuse(); sfxClang();
+      document.getElementById('objLine').textContent = 'Manivelle en main — trappe au fond';
+      document.getElementById('objLine').classList.remove('amber');
+      toast('Manivelle récupérée.');
+      figureAhead(5.5); sfxStatic(); shake = Math.max(shake, 0.5);
+    }
+  }
+
+  // trappe : maintenir E
+  const dh = Math.hypot(player.pos.x - TUN_X, player.pos.z - (TUN_Z1 + 1.4));
+  if (!hatchOpen && dh < 2.3) {
+    elUse.classList.add('on');
+    if (!crankTaken) {
+      elUseLbl.textContent = 'Trappe bloquée — manivelle manquante';
+      elUseBar.style.width = '0%';
+    } else {
+      elUseLbl.textContent = 'Maintenir E — ouvrir la trappe';
+      hatchHold = keys.KeyE ? Math.min(2.6, hatchHold + dt) : Math.max(0, hatchHold - dt * 1.4);
+      elUseBar.style.width = (hatchHold / 2.6 * 100).toFixed(1) + '%';
+      if (hatchWheel) hatchWheel.rotation.z = hatchHold * 2.4;
+      if (hatchHold >= 2.6) openHatch();
+      if (Math.random() < dt * 2.2) sfxServo();
+    }
+  } else if (!hatchOpen) {
+    elUse.classList.remove('on');
+  }
+
+  // ambiance : pas derrière soi, métal, souffle
+  if (elapsed > nextTunSteps) {
+    nextTunSteps = elapsed + 11 + Math.random() * 12;
+    sfxSteps();
+  }
+  if (elapsed > nextTunClang) {
+    nextTunClang = elapsed + 7 + Math.random() * 11;
+    if (Math.random() < 0.6) sfxClang(); else creak();
+  }
+  if (dh < 4.5 && elapsed > nextBreath) {
+    nextBreath = elapsed + 3.5 + Math.random() * 3;
+    sfxBreath();
+  }
+}
+
+/* piles, notes, usure de la lampe */
+let torchBat = 100, batHud = 0;
+function updateItems(dt) {
+  for (const b of batts) {
+    if (b.taken) continue;
+    b.g.rotation.y += dt * 1.1;
+    if (Math.hypot(player.pos.x - b.x, player.pos.z - b.z) < 1.35) {
+      b.taken = true; b.g.visible = false;
+      torchBat = Math.min(100, torchBat + 42);
+      sfxFuse();
+      toast('Piles récupérées. Lampe : ' + Math.round(torchBat) + ' %.');
+    }
+  }
+  for (const n of notes) {
+    if (n.done) continue;
+    if (Math.hypot(player.pos.x - n.x, player.pos.z - n.z) < 2.0) {
+      n.done = true; whisper();
+      toast(n.text, 5200);
+    }
+  }
+  if (torchOn && running && !won) {
+    torchBat = Math.max(0, torchBat - dt * 0.55);
+    if (torchBat <= 0) {
+      torchOn = false; flash.intensity = 0;
+      fpLens.material.emissiveIntensity = 0.02; fpLens.material.color.setHex(0x3a3a34);
+      lensGlow.visible = false;
+      sfxClick(); whisper(); scare(0.7);
+      toast('La lampe est morte. Trouvez des piles.');
+    }
+  }
+  batHud += dt;
+  if (batHud > 0.2) {
+    batHud = 0;
+    const bar = document.getElementById('batBar');
+    bar.style.width = Math.max(0, Math.min(100, torchBat)).toFixed(0) + '%';
+    bar.parentNode.classList.toggle('low', torchBat < 22);
+  }
 }
 
 /* caisses, cartons, palettes, fûts */
@@ -2578,6 +2903,65 @@ function sfxWin() {
   }
 }
 
+/* --- bruitages ajoutés : pas lointains, métal, porte, souffle, radio --- */
+function sfxSteps() {
+  if (!actx || muted) return;
+  const t = actx.currentTime;
+  for (let i = 0; i < 3 + Math.floor(Math.random() * 2); i++) {
+    const at = t + i * (0.44 + Math.random() * 0.12);
+    const o = actx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(92, at);
+    o.frequency.exponentialRampToValueAtTime(44, at + 0.11);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.05, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);
+    o.connect(g); g.connect(sfxBus);
+    const w = actx.createGain(); w.gain.value = 0.7; g.connect(w); w.connect(reverb);
+    o.start(at); o.stop(at + 0.19);
+  }
+}
+function sfxClang() {
+  if (!actx || muted) return;
+  burst(1500, 0.22, 0.1, 'bandpass', 0.7);
+  tone(180 + Math.random() * 70, 0.7, 0.07, 'triangle', 92);
+  tone(430, 0.5, 0.03, 'sine', 205);
+}
+function sfxSlam() {
+  if (!actx || muted) return;
+  burst(180, 0.75, 0.34, 'lowpass', 0.6);
+  tone(46, 1.2, 0.22, 'sawtooth', 26);
+  setTimeout(() => burst(1200, 0.14, 0.1, 'bandpass', 0.5), 60);
+}
+function sfxBreath() {
+  if (!actx || muted) return;
+  const dur = 1.6;
+  const n = Math.floor(actx.sampleRate * dur);
+  const buf = actx.createBuffer(1, n, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const k = i / n;
+    const env = Math.max(0, Math.sin(k * Math.PI) * (0.55 + 0.45 * Math.sin(k * 19)));
+    d[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 640; bp.Q.value = 1.6;
+  const g = actx.createGain(); g.gain.value = 0.07;
+  src.connect(bp); bp.connect(g); g.connect(sfxBus);
+  const w = actx.createGain(); w.gain.value = 0.5; g.connect(w); w.connect(reverb);
+  src.start();
+}
+function sfxStatic() {
+  if (!actx || muted) return;
+  burst(2600, 0.36, 0.1, 'highpass', 0.3);
+  tone(140, 0.3, 0.05, 'square', 70);
+}
+function sfxClick() {
+  if (!actx || muted) return;
+  burst(2400, 0.03, 0.08, 'bandpass');
+  tone(140, 0.05, 0.05, 'square');
+}
+
 function burst(freq, dur, vol, type = 'lowpass', wet = 0) {
   if (!actx || muted) return;
   const t = actx.currentTime;
@@ -2781,6 +3165,36 @@ function figureAhead(dist = 7) {
   figure(player.pos.x + fx * dist, player.pos.z + fz * dist);
 }
 
+/* présence qui suit : elle avance quand on ne la regarde pas */
+const stalker = { on: false, g: null };
+let stalkerCool = 22, blackoutCool = 50, torchOffT = 0;
+(function buildStalker() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color: 0x040406, transparent: true, opacity: 0.94, depthWrite: false });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.4, 1.45, 10), m);
+  body.position.y = 1.0; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), m);
+  head.position.y = 1.9; head.scale.set(0.92, 1.18, 0.92); g.add(head);
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.5, 8), m);
+    arm.position.set(s * 0.3, 1.02, 0.05); arm.rotation.z = s * 0.08; g.add(arm);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), new THREE.MeshBasicMaterial({ color: 0xd8d2c0 }));
+    e.position.set(s * 0.075, 1.92, 0.18); g.add(e);
+  }
+  g.visible = false;
+  scene.add(g);
+  stalker.g = g;
+})();
+
+function stalkerSpawn() {
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const d = 9 + Math.random() * 5;
+  stalker.g.position.set(player.pos.x - fx * d, 0, player.pos.z - fz * d);
+  stalker.g.visible = true;
+  stalker.on = true;
+  creak(); whisper();
+}
+
 function updateFear(dt) {
   scareCool = Math.max(0, scareCool - dt);
   if (torchFlicker > 0) {
@@ -2832,7 +3246,62 @@ function updateFear(dt) {
     whisper();
     musicSetTension(0.9);
   }
-  if (scareCool === 0 && chapter >= 2 && Math.random() < dt * 0.012) scare(0.8);
+  if (!scareFlags.tun1 && chapter === 8 && tunnelTeleported && player.pos.z < -12) {
+    scareFlags.tun1 = 1;
+    figure(TUN_X, -26, 3.0);
+    sfxSteps();
+    torchFlicker = 1.1;
+  }
+  if (!scareFlags.tun2 && chapter === 8 && player.pos.z < -40) {
+    scareFlags.tun2 = 1;
+    figure(TUN_X, -47.5, 3.2);
+    bang(); sfxBreath();
+    musicSetTension(1);
+  }
+  // la présence qui suit
+  if (chapter >= 6) {
+    stalkerCool -= dt;
+    if (!stalker.on && stalkerCool <= 0) { stalkerSpawn(); stalkerCool = 16 + Math.random() * 14; }
+  }
+  if (stalker.on) {
+    const dx = stalker.g.position.x - player.pos.x, dz = stalker.g.position.z - player.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
+    stalker.g.rotation.y = Math.atan2(dx, dz);
+    stalker.g.position.y = Math.sin(elapsed * 2.4) * 0.03;
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    const dot = (dx / d) * fx + (dz / d) * fz;
+    if (dot > 0.82 && d < 16) {
+      stalker.on = false; stalker.g.visible = false;
+      sfxStatic(); torchFlicker = 0.9; musicSetTension(0.95);
+      stalkerCool = 14 + Math.random() * 10;
+    } else if (d > 1.7) {
+      stalker.g.position.x -= (dx / d) * 0.7 * dt;
+      stalker.g.position.z -= (dz / d) * 0.7 * dt;
+    } else {
+      stalker.on = false; stalker.g.visible = false;
+      scare(1); stalkerCool = 18 + Math.random() * 10;
+    }
+  }
+  // la lampe lâche par moments
+  if (torchOn && torchBat > 6 && chapter >= 3) {
+    blackoutCool -= dt;
+    if (blackoutCool <= 0) {
+      blackoutCool = 42 + Math.random() * 45;
+      sfxClick(); whisper();
+      torchOffT = 1.1;
+      torchOn = false; flash.intensity = 0;
+    }
+  }
+  if (torchOffT > 0) {
+    torchOffT -= dt;
+    if (torchOffT <= 0 && torchBat > 0) {
+      torchOn = true; flash.intensity = 260;
+      fpLens.material.emissiveIntensity = 2.6; fpLens.material.color.setHex(0xfff2d2);
+      lensGlow.visible = true;
+      sfxClick();
+    }
+  }
+  if (scareCool === 0 && chapter >= 2 && Math.random() < dt * 0.02) scare(0.8);
 }
 
 /* ================================================================== *
@@ -2910,6 +3379,7 @@ function resume() {
   if (actx && actx.state === 'suspended') actx.resume();
 }
 function toggleTorch() {
+  if (!torchOn && torchBat <= 0) { sfxDeny(); toast('Pas de piles. La lampe est morte.'); return; }
   torchOn = !torchOn;
   flash.intensity = torchOn ? 260 : 0;
   fpLens.material.emissiveIntensity = torchOn ? 2.6 : 0.02;
@@ -3038,7 +3508,7 @@ if (isTouch) {
 }
 
 let toastEl = null, toastT = 0;
-function toast(msg) {
+function toast(msg, ms = 2300) {
   if (!toastEl) {
     toastEl = document.createElement('div');
     toastEl.className = 'toast';
@@ -3050,7 +3520,7 @@ function toast(msg) {
   toastEl.textContent = msg;
   toastEl.style.opacity = '1';
   clearTimeout(toastT);
-  toastT = setTimeout(() => { toastEl.style.opacity = '0'; }, 2300);
+  toastT = setTimeout(() => { toastEl.style.opacity = '0'; }, ms);
 }
 
 /* ================================================================== *
@@ -3061,7 +3531,8 @@ function insideSolid(p) {
   const inHall = Math.abs(p.x) < W / 2 - m && Math.abs(p.z) < W / 2 - m;
   const inCorr = Math.abs(p.x) < 1.8 - m && p.z < -W / 2 + 0.6 && p.z > LIFT_BACK;
   const inQuai = Math.abs(p.x) < 8.5 - m && p.z < -58.15 && p.z > -79.9;
-  if (!inHall && !inCorr && !inQuai) return true;
+  const inTun = p.x > 56.2 && p.x < 63.8 && p.z < 5.6 && p.z > -50.4;
+  if (!inHall && !inCorr && !inQuai && !inTun) return true;
   for (const b of colliders) {
     if (p.y > b.max.y + 0.15 || p.y < b.min.y - 0.15) continue;
     if (p.x > b.min.x - m && p.x < b.max.x + m && p.z > b.min.z - m && p.z < b.max.z + m) return true;
@@ -3092,7 +3563,10 @@ function resolveCollisions(p) {
       }
     }
   }
-  if (p.z > -W / 2) {
+  if (p.x > 50) {
+    p.x = Math.max(56.2 + r, Math.min(63.8 - r, p.x));
+    p.z = Math.max(-50.3 + r, Math.min(5.6 - r, p.z));
+  } else if (p.z > -W / 2) {
     const lim = W / 2 - r;
     p.x = Math.max(-lim, Math.min(lim, p.x));
     p.z = Math.min(lim, p.z);
@@ -3331,6 +3805,8 @@ function update(dt) {
   updateSequel(dt);
   updateCorridor(dt);
   updateQuai(dt);
+  updateBunker(dt);
+  updateItems(dt);
   updateFear(dt);
 
   // atmosphère
@@ -3370,20 +3846,24 @@ function update(dt) {
 
   if (chapter === 5 && !won && player.pos.z < CORR_END - 0.35 && Math.abs(player.pos.x) < 1.35) startDescent();
 
-  if (chapter === 7 && !won && player.pos.z < -79.25 && Math.abs(player.pos.x - QUAI_EXIT_X) < 1.15) {
-    won = true; running = false;
-    elUse.classList.remove('on');
-    alarmLight.intensity = 0;
-    document.getElementById('winTime').textContent = fmt(elapsed);
-    elWin.classList.remove('hidden');
-    elHud.classList.remove('on');
-    elCross.classList.remove('on');
-    sfxWin();
-    musicPause(true);
-    if (document.pointerLockElement) document.exitPointerLock();
-  }
+  if (chapter === 7 && !won && player.pos.z < -79.25 && Math.abs(player.pos.x - QUAI_EXIT_X) < 1.15) goTunnel();
+  if (chapter === 8 && !won && hatchOpen && player.pos.z < -49.7) winGame();
 
   document.getElementById('timer').textContent = fmt(elapsed);
+}
+
+function winGame() {
+  if (won) return;
+  won = true; running = false;
+  elUse.classList.remove('on');
+  alarmLight.intensity = 0;
+  document.getElementById('winTime').textContent = fmt(elapsed);
+  elWin.classList.remove('hidden');
+  elHud.classList.remove('on');
+  elCross.classList.remove('on');
+  sfxWin();
+  musicPause(true);
+  if (document.pointerLockElement) document.exitPointerLock();
 }
 
 function fmt(s) {
@@ -3463,7 +3943,10 @@ window.__dbg.quai = () => {
   ol.classList.add('amber');
 };
 window.__dbg.state = () => ({ chapter, quaiPower, quaiKey, craneOn, craneDone, won,
-  px: player.pos.x, pz: player.pos.z, cx: containerGrp.position.x, cy: containerGrp.position.y });
+  hatchOpen, crankTaken, torchBat: +torchBat.toFixed(1), stalker: stalker.on,
+  px: +player.pos.x.toFixed(2), pz: +player.pos.z.toFixed(2), cx: containerGrp.position.x, cy: containerGrp.position.y });
+window.__dbg.tunnel = () => { goTunnel(); tunnelT = 99; };
+window.__dbg.items = () => ({ batts: batts.filter(b => !b.taken).length, notes: notes.filter(n => !n.done).length, bat: +torchBat.toFixed(1) });
 window.__dbg.descend = () => { chapter = 5; startDescent(); };
 window.__dbg.scare = () => scare(1);
 window.__dbg.figure = () => figureAhead(6);

@@ -1,1 +1,1 @@
-Import du jeu : 2026-12-15 20:28 — secteur 7, histoire, appels à l'aide (story-2c9e11)
+Import du jeu : 2026-12-15 20:42 — plein écran et installation sur téléphone (pwa-fullscreen-7a31c4)

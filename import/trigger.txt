@@ -1,1 +1,1 @@
-Import du jeu : 2026-12-15 20:00 — multijoueur (salon PeerJS) + noir total hors du faisceau
+Import du jeu : 2026-12-15 20:28 — secteur 7, histoire, appels à l'aide (story-2c9e11)

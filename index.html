@@ -226,7 +226,7 @@
       Vous êtes le technicien de nuit du secteur 6. Bastien, le gardien du secteur 7, vous a appelé sur le talkie : il a entendu quelque chose dans l'atelier.
       Entrez par l'entrepôt 12. Trois fusibles manquent : retrouvez-les, puis redémarrez la génératrice pour ouvrir la porte de service.
       Derrière : le couloir, le monte-charge (code à quatre chiffres), le quai du niveau -3, le tunnel, la trappe blindée.
-      Au bout, le secteur 7 et ce que Bastien a réveillé. La lampe s'use : ramassez des piles. Écoutez la radio. Lisez les notes.
+      Au bout, le secteur 7 et ce que Bastien a réveillé. La lampe s'use : ramassez des piles. Écoutez la radio : les voix parlent vraiment, montez le son. Lisez les notes.
       En multijoueur, créez un salon : un ami entre avec le code à quatre signes et sa lampe éclaire à côté de la vôtre.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
@@ -2165,7 +2165,7 @@ function updateS7(dt) {
       s7NextCry = elapsed + 2.4 + Math.random() * 2.2;
       const r = Math.random();
       if (r < 0.42) {
-        radioSay(['… cours !', '… ne te retourne pas !', '… il est derrière toi !', '… la porte ! pousse la porte !'][(Math.random() * 4) | 0], 1700);
+        radioSay(['… cours !', '… ne te retourne pas !', '… il est derrière toi !', '… la porte ! pousse la porte !'][(Math.random() * 4) | 0], 1700, 'p');
         radioScream(0.55, 'cry');
       } else if (r < 0.72) {
         radioScream(0.8 + Math.random() * 0.4, 'scream');
@@ -4357,6 +4357,8 @@ function enter() {
   audioInit();
   if (actx && actx.state === 'suspended') actx.resume();
   started = true; running = true;
+  // l'appel de Bastien démarre ici : la voix a le droit de parler (geste du joueur)
+  if (!scareFlags.call) { scareFlags.call = 1; bastienAttack(); }
   player.pitch = 0;
   elStart.classList.add('hidden');
   elHud.classList.add('on');
@@ -4563,7 +4565,117 @@ const RADIO_S7 = [
 ];
 const GHOST_LINES = ['ne regarde pas derrière', 'tu es encore là', 'on t\'attend', 'bastien ?', 'il te voit', 'la porte se ferme', '7', 'il descend', 'secteur 7'];
 
-function radioSay(text, ms = 6400) {
+/* ================================================================== *
+ *  Voix du talkie : Bastien et l'entité parlent vraiment dans la radio
+ *  (synthèse vocale du navigateur, filtrée par un fond de grésillement)
+ * ================================================================== */
+const TALKIE = { fr: [], male: null, ready: false, started: false, src: null, gain: null, timer: 0, last: '', token: 0 };
+function talkieLoadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  let vs = [];
+  try { vs = speechSynthesis.getVoices() || []; } catch (e) { vs = []; }
+  if (!vs.length) return;
+  TALKIE.fr = vs.filter(v => /^fr/i.test(v.lang || ''));
+  const pick = re => TALKIE.fr.find(v => re.test(v.name || '')) || null;
+  TALKIE.male = pick(/thomas|paul|henri|nicolas|yannick|rémy|remy|claude|guy|daniel|alain|male|homme/i) || TALKIE.fr[0] || null;
+  TALKIE.ready = true;
+}
+if ('speechSynthesis' in window) {
+  talkieLoadVoices();
+  try { speechSynthesis.addEventListener('voiceschanged', talkieLoadVoices); }
+  catch (e) { speechSynthesis.onvoiceschanged = talkieLoadVoices; }
+}
+
+/* fond de grésillement du talkie pendant que la voix parle */
+function talkieStatic(on) {
+  if (on) {
+    if (TALKIE.src || !actx || muted) return;
+    try {
+      const n = Math.floor(actx.sampleRate * 1.2);
+      const buf = actx.createBuffer(1, n, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+      const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.6;
+      const g = actx.createGain(); g.gain.value = 0;
+      g.gain.setTargetAtTime(0.055, actx.currentTime, 0.04);
+      src.connect(bp); bp.connect(g); g.connect(sfxBus);
+      const w = actx.createGain(); w.gain.value = 0.2; g.connect(w); w.connect(reverb);
+      src.start();
+      TALKIE.src = src; TALKIE.gain = g;
+    } catch (e) { TALKIE.src = null; TALKIE.gain = null; }
+  } else if (TALKIE.src) {
+    try {
+      const t = actx.currentTime;
+      TALKIE.gain.gain.setTargetAtTime(0, t, 0.05);
+      TALKIE.src.stop(t + 0.3);
+    } catch (e) { /* rien */ }
+    TALKIE.src = null; TALKIE.gain = null;
+  }
+}
+
+function talkieClean(t) {
+  return String(t || '')
+    .replace(/^[\s…—–-]+/, '')
+    .replace(/[«»"]/g, '')
+    .replace(/\s*—\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* kind : 'b' = Bastien, 'p' = Bastien qui panique, 'e' = l'entité, 'off' = pas de voix */
+function talkieVoice(text, kind = 'e', forceSay = '') {
+  const synth = window.speechSynthesis;
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+  clearTimeout(TALKIE.timer);
+  const first = !TALKIE.started;
+  TALKIE.started = true;
+  const tok = ++TALKIE.token;
+  try { if (!first) synth.cancel(); } catch (e) { /* rien */ }
+  if (muted || kind === 'off') { talkieStatic(false); return; }
+  const say = talkieClean(forceSay || text);
+  if (!say) { talkieStatic(false); return; }
+  if (!TALKIE.ready) talkieLoadVoices();
+  const v = TALKIE.male || TALKIE.fr[0] || null;
+  const cfg = kind === 'p' ? { pitch: 1.06, rate: 1.2, vol: 1 }
+    : kind === 'b' ? { pitch: 0.74, rate: 1.0, vol: 1 }
+    : { pitch: 0.34, rate: 0.84, vol: 0.95 };
+  const speakOne = (txt, pitch, rate, vol, delay) => {
+    const run = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'fr-FR';
+        if (v) u.voice = v;
+        u.pitch = Math.max(0, Math.min(2, pitch));
+        u.rate = Math.max(0.1, Math.min(10, rate));
+        u.volume = Math.max(0, Math.min(1, vol));
+        u.onend = () => { if (tok === TALKIE.token && !synth.speaking && !synth.pending) talkieStatic(false); };
+        u.onerror = () => { if (tok === TALKIE.token) talkieStatic(false); };
+        synth.speak(u);
+      } catch (e) { talkieStatic(false); }
+    };
+    if (delay) setTimeout(run, delay); else run();
+  };
+  talkieStatic(true);
+  speakOne(say, cfg.pitch, cfg.rate, cfg.vol, first ? 0 : 35);
+  // l'entité parle avec une deuxième voix plus grave, décalée : ça sonne faux
+  if (kind === 'e') speakOne(say, cfg.pitch * 0.6, cfg.rate * 0.88, cfg.vol * 0.5, 180);
+  const words = say.split(/\s+/).length;
+  TALKIE.timer = setTimeout(() => {
+    if (tok !== TALKIE.token) return;
+    try { if (!synth.speaking) talkieStatic(false); } catch (e) { talkieStatic(false); }
+  }, Math.min(16000, 1200 + words * 480 / cfg.rate));
+  TALKIE.last = say;
+}
+
+function talkieStop() {
+  TALKIE.token++;
+  clearTimeout(TALKIE.timer);
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ }
+  talkieStatic(false);
+}
+
+function radioSay(text, ms = 6400, kind = 'e', say = '') {
   if (!radioEl || !radioTxt) return;
   clearTimeout(radioHideT);
   clearInterval(radioTypeT);
@@ -4579,13 +4691,14 @@ function radioSay(text, ms = 6400) {
     sfxStatic();
     tone(780, 0.05, 0.025, 'square', 560);
   }
+  talkieVoice(text, kind, say);
   radioHideT = setTimeout(() => { radioEl.classList.remove('on'); }, ms);
 }
 
 function radioTick(dt) {
   if (!running || won) return;
-  // l'appel de Bastien : la radio s'allume, puis il se fait agresser
-  if (!scareFlags.call && elapsed > 2.6) {
+  // l'appel de Bastien : lancé dès « Entrer » (la voix démarre dans le geste de l'utilisateur)
+  if (!scareFlags.call && elapsed > 1.2) {
     scareFlags.call = 1;
     bastienAttack();
   }
@@ -4618,15 +4731,15 @@ function bastienAttack() {
   if (callBusy) return;
   callBusy = true;
   const seq = [
-    [0, () => radioSay('… secteur 6 ? c\'est Bastien. tu m\'entends ?', 3600)],
-    [3500, () => radioSay('… je suis au 7. la salle des machines s\'est remise en route toute seule.', 5000)],
-    [8000, () => { radioSay('… attends. il y a quelqu\'un près des casiers. il me tourne le dos.', 4200); whisper(); }],
-    [11800, () => { radioSay('… non. il se retourne. NON ! RECULE !', 2300); radioScream(0.7, 'cry'); shake = Math.max(shake, 0.5); torchFlicker = Math.max(torchFlicker, 0.9); }],
-    [14000, () => { radioSay('… À L\'AIDE ! IL M\'ATTRAPE ! À L\'AI—', 2500); radioScream(1.25, 'scream'); worldGlitch(0.45); shake = Math.max(shake, 0.8); torchFlicker = Math.max(torchFlicker, 1.6); }],
-    [16200, () => { radioSay('— grésillements —', 1700); sfxStatic(); }],
-    [18000, () => { radioSay('… il a raccroché. non. il n\'a pas raccroché.', 3600); ghostLine('viens au 7', 1100); }],
-    [20800, () => { radioSay('… secteur 6. ne viens pas.', 4200); whisper(); }],
-    [24600, () => {
+    [0, () => radioSay('… secteur 6 ? c\'est Bastien. tu m\'entends ?', 3400, 'b')],
+    [3300, () => radioSay('… je suis au 7. la salle des machines s\'est remise en route toute seule.', 4800, 'b')],
+    [7600, () => { radioSay('… attends. il y a quelqu\'un près des casiers. il me tourne le dos.', 4000, 'b'); whisper(); }],
+    [11400, () => { radioSay('… non. il se retourne. NON ! RECULE !', 2200, 'p'); radioScream(0.7, 'cry'); shake = Math.max(shake, 0.5); torchFlicker = Math.max(torchFlicker, 0.9); }],
+    [13400, () => { radioSay('… À L\'AIDE ! IL M\'ATTRAPE ! À L\'AI—', 2400, 'p', 'À l\'aide ! Il m\'attrape ! À l\'aide !'); radioScream(1.25, 'scream'); worldGlitch(0.45); shake = Math.max(shake, 0.8); torchFlicker = Math.max(torchFlicker, 1.6); }],
+    [15800, () => { radioSay('— grésillements —', 1700, 'off'); sfxStatic(); }],
+    [17600, () => { radioSay('… il a raccroché. non. il n\'a pas raccroché.', 3600, 'e'); ghostLine('viens au 7', 1100); }],
+    [20400, () => { radioSay('… secteur 6. ne viens pas.', 4200, 'e'); whisper(); }],
+    [24400, () => {
       callBusy = false;
       if (chapter === 1 && !won) {
         const ol = document.getElementById('objLine');
@@ -5217,6 +5330,7 @@ window.__dbg.figureAt = (x, z) => figure(x, z, 8);
 window.__dbg.grab = () => { handCool = 0; grabScare(); };
 window.__dbg.hand = () => ({ on: handGoing, cool: +handCool.toFixed(1) });
 window.__dbg.radio = txt => radioSay(txt || '… test du canal 7.', 5000);
+window.__dbg.talkie = () => ({ fr: TALKIE.fr.map(v => v.name), male: TALKIE.male && TALKIE.male.name, started: TALKIE.started, last: TALKIE.last, speaking: !!(window.speechSynthesis && speechSynthesis.speaking), static: !!TALKIE.src });
 window.__dbg.ghost = txt => ghostLine(txt || 'ne regarde pas derrière');
 window.__dbg.panic = () => +panicV.toFixed(2);
 

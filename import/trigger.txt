@@ -1,1 +1,1 @@
-Import du jeu : 2026-12-15 20:42 — plein écran et installation sur téléphone (pwa-fullscreen-7a31c4)
+Import du jeu : 2026-12-15 20:50 — voix du talkie (story-voice, 5d82a1)

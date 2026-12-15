@@ -30,6 +30,7 @@ jobs:
           else
             echo '{"version":1,"tex":{},"snd":{}}' > assets/index.json
           fi
+          if curl -fsSL "$BASE/assets/reglages.json" -o assets/reglages.json; then echo "reglages ok"; fi
           ls -lR assets
           head -c 80 index.html
       - name: Commit

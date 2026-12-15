@@ -155,6 +155,30 @@
     color:#cf4034;text-shadow:0 0 20px #000,0 0 6px #2a0000;opacity:.9;white-space:nowrap}
   .touch #radio{left:12px;bottom:200px;max-width:58vw;font-size:10px}
   .touch #hand canvas{width:92vw;right:-12vw;bottom:-3vh}
+  /* multijoueur */
+  .mpbox{margin:-6px 0 22px;display:flex;flex-direction:column;gap:8px;max-width:430px}
+  .mpbox .mprow{display:flex;gap:8px}
+  .mpbox input{
+    flex:1 1 auto;min-width:0;font:inherit;font-size:12px;letter-spacing:.14em;color:var(--ink);
+    background:#101114;border:1px solid #3a3631;border-radius:3px;padding:10px 12px;outline:none;text-transform:uppercase;
+  }
+  .mpbox input::placeholder{color:#6f6a62;letter-spacing:.12em;text-transform:none}
+  .mpbox input:focus{border-color:#a8814e}
+  .mpbox .sbtn{
+    flex:0 0 auto;font-size:10.5px;letter-spacing:.16em;padding:10px 14px;color:#e9e4da;
+    background:rgba(20,18,16,.9);border:1px solid rgba(233,228,218,.24);border-radius:3px;box-shadow:none;
+  }
+  .mpbox .sbtn:hover{background:#23201c;color:#fff3e0}
+  .mpbox .sbtn:disabled{opacity:.45;cursor:default}
+  #mpStatus{font-size:11px;line-height:1.6;color:#8f8a80;letter-spacing:.03em;text-transform:none}
+  #mpStatus b{color:var(--amber);letter-spacing:.22em;font-weight:500}
+  #mp{
+    top:22px;right:22px;margin-top:44px;text-align:right;line-height:1.6;
+    font-size:9.5px;display:none;
+  }
+  #mp.on{display:block}
+  #mp b{letter-spacing:.24em}
+  .touch #mp{top:12px;right:12px;margin-top:38px;font-size:8.5px;padding:7px 9px}
 </style>
 </head>
 <body>
@@ -166,6 +190,7 @@
 <div id="hud">
   <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span><div class="brow"><span>lampe</span><span class="bbar"><i id="batBar"></i></span></div></div>
   <div class="panel" id="clock"><b id="timer">00:00</b></div>
+  <div class="panel" id="mp"></div>
   <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · E maintenir</div>
 </div>
 <div id="use"><div class="lbl" id="useLbl">Maintenir E</div><div class="bar"><i id="useBar"></i></div></div>
@@ -182,7 +207,8 @@
       Si le courant tombe, trouvez la génératrice et redémarrez-la.
       Derrière la porte, le couloir de service mène au monte-charge.
       La lampe s'use : ramassez des piles. En bas, une trappe blindée ferme le tunnel du parking.
-      Une radio grésille sur le canal 7 : écoutez-la, elle sait des choses. Cinq notes traînent dans le noir.</p>
+      Une radio grésille sur le canal 7 : écoutez-la, elle sait des choses. Cinq notes traînent dans le noir.
+      En multijoueur, créez un salon : un ami entre avec le code à quatre signes, vous vous voyez dans le noir et sa lampe éclaire à côté de la vôtre.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
       <kbd>Maj</kbd><span>Courir</span>
@@ -193,6 +219,17 @@
       <kbd>F</kbd><span>Lampe torche</span>
       <kbd>V</kbd><span>Vue 1re / 3e personne</span>
       <kbd>Échap</kbd><span>Pause</span>
+    </div>
+    <div class="mpbox">
+      <div class="mprow">
+        <input id="mpName" maxlength="12" placeholder="Votre pseudo" autocomplete="off" spellcheck="false">
+        <button id="mpCreate" class="sbtn" type="button">Créer un salon</button>
+      </div>
+      <div class="mprow">
+        <input id="mpCode" maxlength="4" placeholder="Code à 4 signes" autocomplete="off" spellcheck="false" autocapitalize="characters">
+        <button id="mpJoin" class="sbtn" type="button">Rejoindre</button>
+      </div>
+      <div id="mpStatus">Solo. Créez un salon pour jouer à plusieurs.</div>
     </div>
     <button id="enter">Entrer</button>
   </div>
@@ -225,6 +262,7 @@
 <button id="quality">Qualité : fluide</button>
 <div id="fail">Le moteur 3D n'a pas pu se charger.<br>Vérifiez votre connexion, puis rechargez la page.</div>
 
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -259,8 +297,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04050a);
-scene.fog = new THREE.FogExp2(0x070911, 0.028);
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.FogExp2(0x000000, 0.034);
 
 const camera = new THREE.PerspectiveCamera(73, innerWidth / innerHeight, 0.03, 160);
 scene.add(camera);
@@ -268,7 +306,7 @@ scene.add(camera);
 // environnement réfléchissant (reflets sur le métal, lumière indirecte)
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.06).texture;
-scene.environment = envTex;
+scene.environment = null; // noir total : seul le faisceau de la lampe éclaire
 const ENV = 0.16;
 
 /* ================================================================== *
@@ -2088,6 +2126,7 @@ flash.shadow.normalBias = 0.018;
 flash.shadow.camera.far = 48;
 scene.add(flash);
 scene.add(flash.target);
+const FLASH_I = 380; // intensité de la seule vraie source de lumière
 
 // lumière de rebond du joueur
 const bounce = new THREE.PointLight(0xbcd0e8, 5, 8, 2);
@@ -3326,6 +3365,7 @@ function drawScareFace(g) {
 function scare(power = 1) {
   if (!running || scareCool > 0) return;
   scareCool = 16 + Math.random() * 12;
+  mpEvent('scare');
   if (scareEl) {
     clearScareTimers();
     if (scareRaf) cancelAnimationFrame(scareRaf);
@@ -3617,8 +3657,8 @@ function updateFear(dt) {
   handCool = Math.max(0, handCool - dt);
   if (torchFlicker > 0) {
     torchFlicker = Math.max(0, torchFlicker - dt);
-    flash.intensity = torchOn ? 260 * (0.25 + Math.random() * 0.75) : 0;
-    if (torchFlicker === 0) flash.intensity = torchOn ? 260 : 0;
+    flash.intensity = torchOn ? FLASH_I * (0.25 + Math.random() * 0.75) : 0;
+    if (torchFlicker === 0) flash.intensity = torchOn ? FLASH_I : 0;
   }
   if (wgUntil > 0) {
     wgUntil -= dt;
@@ -3763,7 +3803,7 @@ function updateFear(dt) {
   if (torchOffT > 0) {
     torchOffT -= dt;
     if (torchOffT <= 0 && torchBat > 0) {
-      torchOn = true; flash.intensity = 260;
+      torchOn = true; flash.intensity = FLASH_I;
       fpLens.material.emissiveIntensity = 2.6; fpLens.material.color.setHex(0xfff2d2);
       lensGlow.visible = true;
       sfxClick();
@@ -3795,6 +3835,7 @@ const elUseLbl = document.getElementById('useLbl');
 const elUseBar = document.getElementById('useBar');
 
 addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   keys[e.code] = true;
   if (running && chapter === 4 && keypadNear && /^(Digit|Numpad)\d$/.test(e.code)) {
     keypadEnter(e.code.slice(-1));
@@ -3858,7 +3899,7 @@ function resume() {
 function toggleTorch() {
   if (!torchOn && torchBat <= 0) { sfxDeny(); toast('Pas de piles. La lampe est morte.'); return; }
   torchOn = !torchOn;
-  flash.intensity = torchOn ? 260 : 0;
+  flash.intensity = torchOn ? FLASH_I : 0;
   fpLens.material.emissiveIntensity = torchOn ? 2.6 : 0.02;
   fpLens.material.color.set(torchOn ? 0xfff2d2 : 0x3a3a34);
   lensGlow.visible = torchOn;
@@ -4391,8 +4432,8 @@ function update(dt) {
       if (Math.random() < 0.003) k = 0.08;
     }
     if (L.light) L.light.intensity = (L.on && !powerCut) ? L.base * k : 0;
-    L.tube.material.emissiveIntensity = 3.2 * k * (powerCut ? 0.04 : 1);
-    L.halo.material.opacity = 0.35 * k * (powerCut ? 0.04 : 1);
+    L.tube.material.emissiveIntensity = 3.2 * k * (powerCut ? 0.04 : 1) * 0.1;
+    L.halo.material.opacity = 0.35 * k * (powerCut ? 0.04 : 1) * 0.12;
   }
 
   bounce.position.set(player.pos.x, player.pos.y + 2.0, player.pos.z);
@@ -4595,9 +4636,9 @@ function applyQuality() {
   dust.visible = q.dust;
   flash.castShadow = q.shadows;
   moon.castShadow = q.shadows;
-  scene.environment = q.env ? envTex : null;
+  scene.environment = null;
   lamps.forEach((L, i) => { L.on = i < q.lights; });
-  viewFill.intensity = q.lights > 1 ? 1.1 : 0.7;
+  viewFill.intensity = q.lights > 1 ? 0.32 : 0.24; // éclaire seulement la main et la torche
   bounce.intensity = q.lights > 1 ? 5 : 2;
   scene.traverse(o => {
     if (!o.isMesh) return;
@@ -4640,6 +4681,350 @@ qualityBtn.addEventListener('click', () => { qLevel = (qLevel + 1) % 3; applyQua
     }
   });
 })();
+
+/* ================================================================== *
+ *  Noir total : aucune autre lumière que le faisceau de la lampe
+ * ================================================================== */
+const KEEP_LIT = new Set([flash, viewFill]);
+const darkLights = [];
+scene.traverse(o => { if (o.isLight && !KEEP_LIT.has(o)) darkLights.push(o); });
+function enforceDark() {
+  for (let i = 0; i < darkLights.length; i++) {
+    const L = darkLights[i];
+    if (L.intensity !== 0) L.intensity = 0;
+  }
+}
+
+/* ================================================================== *
+ *  Multijoueur — salon PeerJS, l'hôte relaie les positions
+ * ================================================================== */
+const MP_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const mp = {
+  peer: null, host: false, code: '', gid: 'j' + Math.random().toString(36).slice(2, 8),
+  name: '', active: false, ready: false, remotes: new Map(), conns: [],
+  hudT: 0, evT: 0, seeT: 0
+};
+const elMp = document.getElementById('mp');
+const elMpStatus = document.getElementById('mpStatus');
+const elMpName = document.getElementById('mpName');
+const elMpCode = document.getElementById('mpCode');
+const elMpCreate = document.getElementById('mpCreate');
+const elMpJoin = document.getElementById('mpJoin');
+
+function mpSetStatus(html) { if (elMpStatus) elMpStatus.innerHTML = html; }
+function mpRandCode(n = 4) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += MP_CH[Math.floor(Math.random() * MP_CH.length)];
+  return s;
+}
+function mpNameVal() {
+  const n = ((elMpName && elMpName.value) || '').trim().replace(/[<>]/g, '').slice(0, 12);
+  return n || 'Sans-nom';
+}
+function mpZone() {
+  if (chapter <= 3) return 1;
+  if (chapter <= 5) return 2;
+  if (chapter === 6) return descentTeleported ? 3 : 2;
+  if (chapter === 7) return 3;
+  return tunnelTeleported ? 4 : 3;
+}
+function mpState(id) {
+  return {
+    t: 'me', id: id || mp.gid, n: mp.name,
+    x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
+    w: +player.yaw.toFixed(2), p: +player.pitch.toFixed(2),
+    zn: mpZone(), on: running ? 1 : 0, f: torchOn ? 1 : 0,
+    mv: Math.hypot(player.vel.x, player.vel.z) > 0.4 ? 1 : 0
+  };
+}
+function mpApply(r, d) {
+  r.n = String(d.n || 'Joueur').slice(0, 12);
+  r.x = +d.x || 0; r.y = +d.y || 0; r.z = +d.z || 0;
+  r.w = +d.w || 0; r.p = +d.p || 0; r.zn = +d.zn || 0;
+  r.on = !!d.on; r.f = !!d.f; r.mv = !!d.mv;
+  r.last = performance.now();
+}
+function mpPack(r) {
+  return { id: r.id, n: r.n, x: r.x, y: r.y, z: r.z, w: r.w, p: r.p, zn: r.zn,
+    on: r.on ? 1 : 0, f: r.f ? 1 : 0, mv: r.mv ? 1 : 0 };
+}
+function mpPrune(now, seen) {
+  for (const [id, r] of mp.remotes) {
+    if ((seen && !seen.has(id)) || now - (r.last || 0) > 6000) {
+      if (r.av) scene.remove(r.av.g);
+      mp.remotes.delete(id);
+    }
+  }
+}
+function mpHud() {
+  if (!elMp) return;
+  if (!mp.active) { elMp.classList.remove('on'); return; }
+  const n = mp.remotes.size + 1;
+  elMp.classList.add('on');
+  elMp.innerHTML = 'salon <b>' + mp.code + '</b> · ' + n + ' joueur' + (n > 1 ? 's' : '') +
+    '<br>' + (mp.ready ? (mp.host ? 'hôte' : 'invité') : 'connexion…');
+}
+function mpCleanup() {
+  for (const r of mp.remotes.values()) if (r.av) scene.remove(r.av.g);
+  mp.remotes.clear();
+  const cs = mp.conns.slice(); mp.conns.length = 0;
+  for (const c of cs) { try { c.close(); } catch (e) {} }
+  const p = mp.peer; mp.peer = null;
+  if (p) { try { p.destroy(); } catch (e) {} }
+  mp.ready = false; mp.active = false;
+  if (elMpCreate) elMpCreate.disabled = false;
+  if (elMpJoin) elMpJoin.disabled = false;
+  if (elMp) elMp.classList.remove('on');
+}
+function mpFail(html) {
+  mpCleanup();
+  mpSetStatus(html);
+}
+function mpNetFail(ty) {
+  if (ty === 'network' || ty === 'server-error' || ty === 'socket-error' || ty === 'socket-closed' || ty === 'webrtc')
+    return 'Connexion au service multijoueur impossible. Vérifiez Internet, puis réessayez.';
+  return null;
+}
+function mpHostData(conn, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'me') {
+    conn._gid = String(d.id || 'x');
+    let r = mp.remotes.get(conn._gid);
+    if (!r) { r = { id: conn._gid }; mp.remotes.set(r.id, r); }
+    mpApply(r, d);
+    mpHud();
+  } else if (d.t === 'ev') {
+    for (const c of mp.conns) if (c !== conn && c.open) { try { c.send({ t: 'ev', k: String(d.k || '') }); } catch (e) {} }
+    mpSeeEvent(d.k);
+  }
+}
+function mpGuestData(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'ev') { mpSeeEvent(d.k); return; }
+  if (d.t !== 'snap' || !Array.isArray(d.list)) return;
+  const now = performance.now(), seen = new Set();
+  for (const it of d.list) {
+    if (!it || it.id === mp.gid) continue;
+    seen.add(it.id);
+    let r = mp.remotes.get(it.id);
+    if (!r) { r = { id: it.id }; mp.remotes.set(it.id, r); }
+    mpApply(r, it);
+  }
+  mpPrune(now, seen);
+}
+function mpCreate() {
+  if (typeof Peer === 'undefined') { mpSetStatus('Multijoueur indisponible : le service n\'a pas pu se charger. Vérifiez la connexion, puis rechargez la page.'); return; }
+  mpCleanup();
+  mp.host = true; mp.name = mpNameVal(); mp.code = mpRandCode(4);
+  mp.active = true; mp.ready = false;
+  elMpCreate.disabled = true; elMpJoin.disabled = true;
+  mpSetStatus('Création du salon <b>' + mp.code + '</b>…');
+  let pr;
+  try { pr = new Peer('s7x-' + mp.code, { debug: 0 }); }
+  catch (e) { mpFail('Le multijoueur n\'a pas pu démarrer.'); return; }
+  mp.peer = pr;
+  pr.on('open', () => {
+    if (mp.peer !== pr) return;
+    mp.ready = true;
+    elMpCreate.disabled = false; elMpJoin.disabled = false;
+    mpSetStatus('Salon <b>' + mp.code + '</b> ouvert. Entrez ce code sur l\'autre appareil, puis « Rejoindre ».');
+    mpHud();
+  });
+  pr.on('connection', conn => {
+    if (mp.peer !== pr) { try { conn.close(); } catch (e) {} return; }
+    mp.conns.push(conn);
+    conn.on('data', d => { if (mp.peer === pr) mpHostData(conn, d); });
+    conn.on('close', () => {
+      const i = mp.conns.indexOf(conn); if (i >= 0) mp.conns.splice(i, 1);
+      if (conn._gid) { const r = mp.remotes.get(conn._gid); if (r) { if (r.av) scene.remove(r.av.g); mp.remotes.delete(conn._gid); } }
+      mpHud();
+    });
+    conn.on('error', () => {});
+    mpHud();
+  });
+  pr.on('error', err => {
+    if (mp.peer !== pr) return;
+    const ty = err && err.type;
+    if (ty === 'unavailable-id') mpFail('Ce code vient d\'être pris. Appuyez de nouveau sur « Créer un salon ».');
+    else { const m = mpNetFail(ty); if (m) mpFail(m); else mpSetStatus('Erreur multijoueur : ' + (ty || 'inconnue') + '.'); }
+  });
+  pr.on('disconnected', () => { if (mp.peer === pr && !pr.destroyed) { try { pr.reconnect(); } catch (e) {} } });
+}
+function mpJoin() {
+  if (typeof Peer === 'undefined') { mpSetStatus('Multijoueur indisponible : le service n\'a pas pu se charger. Vérifiez la connexion, puis rechargez la page.'); return; }
+  const code = (((elMpCode && elMpCode.value) || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')).slice(0, 4);
+  if (code.length !== 4) { mpSetStatus('Entrez le code à 4 signes affiché chez l\'hôte.'); return; }
+  mpCleanup();
+  mp.host = false; mp.name = mpNameVal(); mp.code = code;
+  mp.active = true; mp.ready = false;
+  elMpCreate.disabled = true; elMpJoin.disabled = true;
+  mpSetStatus('Connexion au salon <b>' + code + '</b>…');
+  let pr;
+  try { pr = new Peer(undefined, { debug: 0 }); }
+  catch (e) { mpFail('Le multijoueur n\'a pas pu démarrer.'); return; }
+  mp.peer = pr;
+  pr.on('open', () => {
+    if (mp.peer !== pr) return;
+    const conn = pr.connect('s7x-' + code, { reliable: true });
+    mp.conns.push(conn);
+    conn.on('open', () => {
+      if (mp.peer !== pr) return;
+      mp.ready = true;
+      mpSetStatus('Connecté au salon <b>' + code + '</b>. Entrez dans le secteur : vous verrez l\'autre joueur et sa lampe.');
+      mpHud();
+    });
+    conn.on('data', d => { if (mp.peer === pr) mpGuestData(d); });
+    conn.on('close', () => {
+      if (mp.peer !== pr) return;
+      if (mp.ready) { mpFail('L\'hôte a quitté le salon.'); toast('L\'hôte a quitté le salon.'); }
+    });
+    conn.on('error', () => {});
+  });
+  pr.on('error', err => {
+    if (mp.peer !== pr) return;
+    const ty = err && err.type;
+    if (ty === 'peer-unavailable') mpFail('Aucune partie avec le code <b>' + code + '</b>. Vérifiez le code.');
+    else { const m = mpNetFail(ty); if (m) mpFail(m); else mpSetStatus('Erreur multijoueur : ' + (ty || 'inconnue') + '.'); }
+  });
+  pr.on('disconnected', () => { if (mp.peer === pr && !pr.destroyed) { try { pr.reconnect(); } catch (e) {} } });
+}
+function mpEvent(k) {
+  if (!mp.active || !mp.ready) return;
+  const now = performance.now();
+  if (now - mp.evT < 4000) return;
+  mp.evT = now;
+  for (const c of mp.conns) if (c.open) { try { c.send({ t: 'ev', k }); } catch (e) {} }
+}
+function mpSeeEvent(k) {
+  if (!running || !mp.active) return;
+  const now = performance.now();
+  if (now - mp.seeT < 6000) return;
+  mp.seeT = now;
+  worldGlitch(0.34);
+  shake = Math.max(shake, 0.4);
+  radioSay('… un cri, plus loin dans le secteur. ils savent que vous n\'êtes pas seul.', 4600);
+  if (k === 'scare' && actx) sfxStatic();
+}
+
+/* avatars des autres joueurs */
+const mpBodyMat = new THREE.MeshStandardMaterial({ color: 0x2c3746, roughness: 0.88, metalness: 0.05 });
+const mpLegMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.92 });
+const mpSkinMat = new THREE.MeshStandardMaterial({ color: 0xa9825f, roughness: 0.7 });
+const mpMetalMat = new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.4, metalness: 0.8 });
+function mpLabel(text) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(6,7,9,.62)'; g.fillRect(8, 12, 240, 40);
+  g.font = '600 26px Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f0d9ae'; g.fillText(String(text).toUpperCase().slice(0, 12), 128, 33);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, opacity: 0.92 }));
+  sp.scale.set(0.9, 0.225, 1); sp.position.y = 2.08;
+  return sp;
+}
+function mpMakeAvatar(name) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.58, 4, 10), mpBodyMat);
+  body.position.y = 1.06; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), mpSkinMat);
+  head.position.y = 1.72; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.158, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mpLegMat);
+  hair.position.y = 1.74; g.add(hair);
+  const mkLimb = (r, len, mat, x, y) => {
+    const pv = new THREE.Group(); pv.position.set(x, y, 0);
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 8), mat);
+    m.position.y = -len * 0.5 - r * 0.5; pv.add(m); g.add(pv); return pv;
+  };
+  const legL = mkLimb(0.08, 0.52, mpLegMat, -0.1, 0.74);
+  const legR = mkLimb(0.08, 0.52, mpLegMat, 0.1, 0.74);
+  const armL = mkLimb(0.06, 0.46, mpBodyMat, -0.28, 1.32);
+  const armR = mkLimb(0.06, 0.46, mpBodyMat, 0.28, 1.32);
+  armR.rotation.x = 1.3;
+  armL.rotation.x = 0.08;
+  const torchM = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.033, 0.22, 10), mpMetalMat);
+  torchM.rotation.x = Math.PI / 2; torchM.position.set(0, -0.62, -0.08); armR.add(torchM);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), new THREE.MeshBasicMaterial({ color: 0xffe9bd }));
+  lens.position.set(0, -0.62, -0.195); lens.rotation.y = Math.PI; armR.add(lens);
+  g.add(mpLabel(name));
+  // petite lueur sur le joueur pour le deviner dans le noir, et son vrai faisceau
+  const chest = new THREE.PointLight(0x9fb6d8, 1.1, 2.8, 2);
+  chest.position.set(0, 1.35, 0.25); g.add(chest);
+  const spot = new THREE.SpotLight(0xfff1d4, 0, 38, 0.38, 0.66, 1.7);
+  spot.position.set(0.2, 1.5, -0.15);
+  g.add(spot); g.add(spot.target);
+  spot.target.position.set(0.2, 1.5, -16);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  g.visible = false;
+  scene.add(g);
+  return { g, legL, legR, armL, spot, chest, lens, yaw: 0, walk: 0, name };
+}
+// envoi réseau hors de la boucle d'affichage : continue même onglet en arrière-plan
+function mpNet() {
+  if (!mp.active) return;
+  const now = performance.now();
+  if (mp.host) {
+    if (mp.ready) {
+      const list = [mpState('h')];
+      for (const r of mp.remotes.values()) if (now - r.last < 4000) list.push(mpPack(r));
+      for (const c of mp.conns) if (c.open) { try { c.send({ t: 'snap', list }); } catch (e) {} }
+    }
+    mpPrune(now, null);
+  } else if (mp.ready) {
+    for (const c of mp.conns) if (c.open) { try { c.send(mpState()); } catch (e) {} }
+  }
+}
+setInterval(mpNet, 110);
+function mpFrame(dt) {
+  if (!mp.active) return;
+  const now = performance.now();
+  mp.hudT += dt;
+  if (mp.hudT > 0.5) { mp.hudT = 0; mpHud(); }
+
+  const myZone = mpZone();
+  for (const r of mp.remotes.values()) {
+    const show = r.on && r.zn === myZone && now - r.last < 5000;
+    if (show && !r.av) {
+      r.av = mpMakeAvatar(r.n || 'Joueur');
+      r.av.yaw = r.w || 0;
+      r.av.g.position.set(r.x, r.y || 0, r.z);
+    }
+    if (!r.av) continue;
+    r.av.g.visible = show;
+    if (!show) continue;
+    const k = 1 - Math.exp(-dt * 11);
+    const gp = r.av.g.position;
+    gp.x += (r.x - gp.x) * k; gp.y += ((r.y || 0) - gp.y) * k; gp.z += (r.z - gp.z) * k;
+    let dy = (r.w || 0) - r.av.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    r.av.yaw += dy * k;
+    r.av.g.rotation.y = r.av.yaw;
+    r.av.spot.intensity += ((r.f ? 300 : 0) - r.av.spot.intensity) * Math.min(1, dt * 16);
+    const pitch = r.p || 0;
+    r.av.spot.target.position.set(0.2, 1.5 + Math.sin(pitch) * 16, -Math.cos(pitch) * 16);
+    r.av.lens.material.color.setHex(r.f ? 0xffe9bd : 0x3a3a34);
+    r.av.walk += dt * (r.mv ? 9.5 : 0);
+    const sw = r.mv ? Math.sin(r.av.walk) * 0.52 : 0;
+    r.av.legL.rotation.x += (sw - r.av.legL.rotation.x) * Math.min(1, dt * 14);
+    r.av.legR.rotation.x += (-sw - r.av.legR.rotation.x) * Math.min(1, dt * 14);
+    r.av.armL.rotation.x = 0.08 - sw * 0.7;
+  }
+}
+if (elMpCreate && elMpJoin) {
+  elMpCreate.addEventListener('click', mpCreate);
+  elMpJoin.addEventListener('click', mpJoin);
+  if (elMpCode) {
+    elMpCode.addEventListener('keydown', e => { if (e.key === 'Enter') mpJoin(); e.stopPropagation(); });
+    elMpCode.addEventListener('input', () => { elMpCode.value = elMpCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
+  }
+  if (elMpName) elMpName.addEventListener('keydown', e => e.stopPropagation());
+}
+addEventListener('pagehide', () => { if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} } });
+window.__dbg.mp = () => ({ active: mp.active, host: mp.host, code: mp.code, ready: mp.ready,
+  remotes: [...mp.remotes.values()].map(r => ({ id: r.id, n: r.n, x: r.x, z: r.z, zn: r.zn, on: r.on, f: r.f, av: !!(r.av && r.av.g.visible) })) });
+window.__dbg.mpCreate = mpCreate;
+window.__dbg.mpJoin = mpJoin;
+
 applyQuality();
 window.__dbg.setQuality = n => { qLevel = n; applyQuality(); };
 
@@ -4656,7 +5041,7 @@ function autoQuality() {
   }
   requestAnimationFrame(tick);
 }
-flash.intensity = 260;
+flash.intensity = FLASH_I;
 camera.position.set(player.pos.x, player.eye, player.pos.z);
 
 function animate() {
@@ -4664,6 +5049,8 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (running) update(dt);
   else { dust.rotation.y += dt * 0.004; }
+  mpFrame(dt);
+  enforceDark();
   filmPass.uniforms.time.value += dt;
   // en mode fluide, on saute tout le post-traitement
   if (QUALITY[qLevel].composer) composer.render();

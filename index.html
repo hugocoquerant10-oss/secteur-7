@@ -327,6 +327,43 @@ async function assetIndexLoad() {
     ASSETS.ok = true;
   } catch (e) { /* pas de dossier assets : tout est fabriqué par le jeu */ }
 }
+
+/* ---- Réglages modifiables sans toucher au code : assets/reglages.json ----
+   Le jeu lit ce fichier au lancement. Une valeur absente garde sa valeur
+   par défaut. Les bornes évitent les valeurs qui casseraient le jeu. */
+const REG = {
+  vitesseMarche: 3.05, vitesseCourse: 5.7, vitesseAccroupi: 1.45,
+  lampeIntensite: 380, lampePortee: 48, lampeAngle: 0.38, lampeUsure: 0.55, pileRecharge: 42,
+  entiteVitesse: 2.7, entiteVitesseRode: 0.7,
+  sensibiliteSouris: 1, sensibiliteTactile: 1,
+  codeMonteCharge: '4719',
+  intro: ''
+};
+async function reglagesLoad() {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    const res = await fetch(ASSET_BASE + 'reglages.json', { cache: 'no-cache', signal: ctl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const j = await res.json();
+    if (!j || typeof j !== 'object') return;
+    const bounds = {
+      vitesseMarche: [0.5, 20], vitesseCourse: [0.5, 30], vitesseAccroupi: [0.5, 10],
+      lampeIntensite: [20, 2000], lampePortee: [5, 120], lampeAngle: [0.05, 1.4],
+      lampeUsure: [0, 10], pileRecharge: [0, 100],
+      entiteVitesse: [0.2, 12], entiteVitesseRode: [0.1, 6],
+      sensibiliteSouris: [0.1, 5], sensibiliteTactile: [0.1, 5]
+    };
+    for (const k in bounds) {
+      const v = Number(j[k]);
+      if (Number.isFinite(v)) REG[k] = Math.max(bounds[k][0], Math.min(bounds[k][1], v));
+    }
+    const code = String(j.codeMonteCharge === undefined ? '' : j.codeMonteCharge).replace(/\D/g, '');
+    if (code.length === 4) REG.codeMonteCharge = code;
+    if (typeof j.intro === 'string' && j.intro.trim()) REG.intro = j.intro.trim();
+  } catch (e) { /* réglages absents : valeurs par défaut */ }
+}
 window.__gameLoaded = true;
 
 /* ================================================================== *
@@ -555,6 +592,8 @@ const TEX_SRC = {
   cardboard: { make: cardboardCanvas, nrm: 1.6 }
 };
 await assetIndexLoad();
+await reglagesLoad();
+if (REG.intro) { const l = document.querySelector('#start .lede'); if (l) l.textContent = REG.intro; }
 const TEX = {};
 for (const k in TEX_SRC) {
   const r = await assetTexture(k, TEX_SRC[k].make, TEX_SRC[k].nrm);
@@ -806,7 +845,7 @@ scene.add(doorGlow);
  *  Chapitre 3 : derrière la porte — couloir de service et monte-charge
  * ================================================================== */
 const CORR_H = 3.0, CORR_END = -30, LIFT_BACK = -32.6;
-const KEYPAD_X = 1.77, KEYPAD_Z = -28.4, LIFT_CODE = '4719';
+const KEYPAD_X = 1.77, KEYPAD_Z = -28.4, LIFT_CODE = REG.codeMonteCharge;
 let doorOpening = false, doorOpenT = 0;
 let gate = null, gateCol = null, gateUnlocked = false, gateOpenT = 0;
 let keypadNear = false, codeInput = '', codeErr = 0;
@@ -2280,7 +2319,7 @@ function updateItems(dt) {
     b.g.rotation.y += dt * 1.1;
     if (Math.hypot(player.pos.x - b.x, player.pos.z - b.z) < 1.35) {
       b.taken = true; b.g.visible = false;
-      torchBat = Math.min(100, torchBat + 42);
+      torchBat = Math.min(100, torchBat + REG.pileRecharge);
       sfxFuse();
       toast('Piles récupérées. Lampe : ' + Math.round(torchBat) + ' %.');
     }
@@ -2293,7 +2332,7 @@ function updateItems(dt) {
     }
   }
   if (torchOn && running && !won) {
-    torchBat = Math.max(0, torchBat - dt * 0.55);
+    torchBat = Math.max(0, torchBat - dt * REG.lampeUsure);
     if (torchBat <= 0) {
       torchOn = false; flash.intensity = 0;
       fpLens.material.emissiveIntensity = 0.02; fpLens.material.color.setHex(0x3a3a34);
@@ -2657,15 +2696,15 @@ for (const [x, z, flick, warm] of [[-9, -9, false, 0xffe0b0], [9, -9, true, 0xff
 }
 
 // lampe torche
-const flash = new THREE.SpotLight(0xfff1d4, 0, 48, 0.38, 0.66, 1.7);
+const flash = new THREE.SpotLight(0xfff1d4, 0, REG.lampePortee, REG.lampeAngle, 0.66, 1.7);
 flash.castShadow = false;
 flash.shadow.mapSize.set(512, 512);
 flash.shadow.bias = -0.0012;
 flash.shadow.normalBias = 0.018;
-flash.shadow.camera.far = 48;
+flash.shadow.camera.far = REG.lampePortee;
 scene.add(flash);
 scene.add(flash.target);
-const FLASH_I = 380; // intensité de la seule vraie source de lumière
+const FLASH_I = REG.lampeIntensite; // intensité de la seule vraie source de lumière
 
 // lumière de rebond du joueur
 const bounce = new THREE.PointLight(0xbcd0e8, 5, 8, 2);
@@ -4357,7 +4396,7 @@ function updateFear(dt) {
       sfxStatic(); torchFlicker = 0.9; musicSetTension(0.95);
       stalkerCool = s7Chase ? 1.6 + Math.random() * 1.2 : 14 + Math.random() * 10;
     } else if (d > 1.7) {
-      const spd = s7Chase ? 2.7 : 0.7;
+      const spd = s7Chase ? REG.entiteVitesse : REG.entiteVitesseRode;
       stalker.g.position.x -= (dx / d) * spd * dt;
       stalker.g.position.z -= (dz / d) * spd * dt;
     } else {
@@ -4428,7 +4467,7 @@ addEventListener('mouseup', () => { dragging = false; });
 addEventListener('mousemove', e => {
   if (!running) return;
   if (!document.pointerLockElement && !dragging) return;
-  const s = 0.0021;
+  const s = 0.0021 * REG.sensibiliteSouris;
   player.yaw -= e.movementX * s;
   player.pitch -= e.movementY * s;
   player.pitch = Math.max(-1.32, Math.min(1.32, player.pitch));
@@ -4583,8 +4622,8 @@ if (isTouch) {
   addEventListener('touchmove', e => {
     if (!running) return;
     for (const t of e.changedTouches) if (t.identifier === lookId) {
-      player.yaw -= (t.clientX - lx) * 0.0042;
-      player.pitch = Math.max(-1.32, Math.min(1.32, player.pitch - (t.clientY - ly) * 0.0042));
+      player.yaw -= (t.clientX - lx) * 0.0042 * REG.sensibiliteTactile;
+      player.pitch = Math.max(-1.32, Math.min(1.32, player.pitch - (t.clientY - ly) * 0.0042 * REG.sensibiliteTactile));
       lx = t.clientX; ly = t.clientY;
     }
   }, { passive: true });
@@ -5118,7 +5157,7 @@ function update(dt) {
 
   const crouching = !!(keys.ControlLeft || keys.ControlRight);
   const sprint = (keys.ShiftLeft || keys.ShiftRight) && !crouching;
-  const speed = crouching ? 1.45 : sprint ? 5.7 : 3.05;
+  const speed = crouching ? REG.vitesseAccroupi : sprint ? REG.vitesseCourse : REG.vitesseMarche;
 
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
   const wishX = ix * cy + iz * sy;
@@ -5460,6 +5499,7 @@ window.__dbg.grab = () => { handCool = 0; grabScare(); };
 window.__dbg.hand = () => ({ on: handGoing, cool: +handCool.toFixed(1) });
 window.__dbg.radio = txt => radioSay(txt || '… test du canal 7.', 5000);
 window.__dbg.talkie = () => ({ fr: TALKIE.fr.map(v => v.name), male: TALKIE.male && TALKIE.male.name, started: TALKIE.started, last: TALKIE.last, speaking: !!(window.speechSynthesis && speechSynthesis.speaking), static: !!TALKIE.src });
+window.__dbg.reg = () => Object.assign({}, REG);
 window.__dbg.assets = () => ({ ok: ASSETS.ok, tex: Object.assign({}, ASSET_TEX_SRC), snd: Object.keys(ASSETS.snd), audio: Object.keys(ASSET_AUD).map(k => ({ k, on: !!(ASSET_AUD[k] && !ASSET_AUD[k].paused), t: ASSET_AUD[k] ? +ASSET_AUD[k].currentTime.toFixed(2) : 0 })) });
 window.__dbg.ghost = txt => ghostLine(txt || 'ne regarde pas derrière');
 window.__dbg.panic = () => +panicV.toFixed(2);

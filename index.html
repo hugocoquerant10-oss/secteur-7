@@ -420,6 +420,8 @@ function assetSquare(im) {
   g.drawImage(im, (iw - s) / 2, (ih - s) / 2, s, s, 0, 0, size, size);
   return c;
 }
+/* canvases venus d'un fichier de assets/tex/ : leur couleur est déjà dans l'image */
+const FILE_CANVASES = new WeakSet();
 const ASSET_TEX_SRC = {};   // nom -> 'fichier' ou 'dessinée'
 async function assetTexture(name, fallback, nrmStrength) {
   const url = ASSETS.tex[name];
@@ -433,6 +435,8 @@ async function assetTexture(name, fallback, nrmStrength) {
       try { n = assetSquare(await assetImage(ASSETS.tex[name + '_n'])); } catch (e) { n = null; }
     }
     if (!n) n = normalFrom(c, nrmStrength);
+    FILE_CANVASES.add(c);
+    if (n) FILE_CANVASES.add(n);
     ASSET_TEX_SRC[name] = 'fichier';
     return { c, n };
   } catch (e) {
@@ -560,14 +564,16 @@ const CONC = TEX.concrete.c, WOODC = TEX.wood.c, METALC = TEX.metal.c, CARDC = T
 const CONC_N = TEX.concrete.n, WOOD_N = TEX.wood.n, METAL_N = TEX.metal.n, CARD_N = TEX.cardboard.n;
 
 function mat(mapC, nrmC, rx, ry, opt = {}) {
-  const m = new THREE.MeshStandardMaterial(Object.assign({
+  const o = Object.assign({
     map: tex(mapC, rx, ry),
     normalMap: tex(nrmC, rx, ry, false),
     roughness: 0.9,
     metalness: 0.0,
     envMapIntensity: ENV
-  }, opt));
-  return m;
+  }, opt);
+  // texture photo : on enlève la teinte prévue pour le dessin (elle assombrirait l'image)
+  if (FILE_CANVASES.has(mapC)) o.color = 0xffffff;
+  return new THREE.MeshStandardMaterial(o);
 }
 
 const matFloor  = mat(CONC, CONC_N, 7, 7, { color: 0x9b9a92, roughness: 0.8, metalness: 0.08, envMapIntensity: 0.45 });

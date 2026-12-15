@@ -1,6 +1,15 @@
 {
   "version": 1,
   "note": "Liste des gros fichiers du jeu. Déposez les fichiers dans assets/tex et assets/snd, puis ajoutez-les ici. Voir assets/README.md.",
-  "tex": {},
+  "tex": {
+    "concrete": "tex/concrete.jpg",
+    "concrete_n": "tex/concrete_n.jpg",
+    "wood": "tex/wood.jpg",
+    "wood_n": "tex/wood_n.jpg",
+    "metal": "tex/metal.jpg",
+    "metal_n": "tex/metal_n.jpg",
+    "cardboard": "tex/cardboard.jpg",
+    "cardboard_n": "tex/cardboard_n.jpg"
+  },
   "snd": {}
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>SECTEUR 7 — entrepôt</title>
+<title>SECTEUR 7 — Valmont</title>
 <style>
   :root{ --ink:#e9e4da; --dim:#8d8880; --amber:#ffbb55; }
   *{box-sizing:border-box}
@@ -200,15 +200,14 @@
 
 <div class="screen hidden" id="start">
   <div class="card">
-    <div class="kicker">Entrepôt 12 — 02 h 14</div>
+    <div class="kicker">Usine Valmont — secteur 6 — 02 h 14</div>
     <h1>Secteur <span>7</span></h1>
-    <p class="lede">La porte de service est verrouillée. Trois fusibles ont été retirés du tableau.
-      Retrouvez-les dans le noir, puis rejoignez la sortie au fond du hall.
-      Si le courant tombe, trouvez la génératrice et redémarrez-la.
-      Derrière la porte, le couloir de service mène au monte-charge.
-      La lampe s'use : ramassez des piles. En bas, une trappe blindée ferme le tunnel du parking.
-      Une radio grésille sur le canal 7 : écoutez-la, elle sait des choses. Cinq notes traînent dans le noir.
-      En multijoueur, créez un salon : un ami entre avec le code à quatre signes, vous vous voyez dans le noir et sa lampe éclaire à côté de la vôtre.</p>
+    <p class="lede">Valmont. Usine de moteurs électriques. Fermée en 1998. Jamais démolie.
+      Vous êtes le technicien de nuit du secteur 6. Bastien, le gardien du secteur 7, vous a appelé sur le talkie : il a entendu quelque chose dans l'atelier.
+      Entrez par l'entrepôt 12. Trois fusibles manquent : retrouvez-les, puis redémarrez la génératrice pour ouvrir la porte de service.
+      Derrière : le couloir, le monte-charge (code à quatre chiffres), le quai du niveau -3, le tunnel, la trappe blindée.
+      Au bout, le secteur 7 et ce que Bastien a réveillé. La lampe s'use : ramassez des piles. Écoutez la radio. Lisez les notes.
+      En multijoueur, créez un salon : un ami entre avec le code à quatre signes et sa lampe éclaire à côté de la vôtre.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
       <kbd>Maj</kbd><span>Courir</span>
@@ -246,14 +245,14 @@
 
 <div class="screen hidden" id="win">
   <div class="card">
-    <div class="kicker">Chapitre 5 — dehors</div>
-    <h1>L'air libre.</h1>
-    <p class="lede" id="winLede" style="margin:12px auto 0;max-width:40ch">La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.</p>
+    <div class="kicker">Secteur 7 — fin</div>
+    <h1>La sortie.</h1>
+    <p class="lede" id="winLede" style="margin:12px auto 0;max-width:40ch">Vous avez franchi l'issue de secours du secteur 7. Derrière vous, la radio de Bastien grésille encore : « … merci d'être venu. »</p>
     <div class="stat">
       <div>Temps<b id="winTime">00:00</b></div>
       <div>Fusibles<b>3/3</b></div>
-      <div>Notes<b id="winNotes">0/5</b></div>
-      <div>Tunnel<b>OK</b></div>
+      <div>Notes<b id="winNotes">0/7</b></div>
+      <div>Secteur 7<b>OK</b></div>
     </div>
     <button id="again">Rejouer</button>
   </div>
@@ -1463,10 +1462,12 @@ let nextTunSteps = 0, nextTunClang = 0, nextBreath = 0;
 const bunkerLamps = [], batts = [];
 const notes = [
   { x: -9.0, z: 0.4, text: 'Note : « La lampe tient quatre minutes. Les piles sont dans les casiers. »', done: false },
-  { x: 2.4, z: -75.0, text: "Note : « La trappe du quai mène au parking. Il faut la manivelle. »", done: false },
+  { x: 2.4, z: -75.0, text: "Note : « La trappe du quai descend au tunnel. Il faut la manivelle. »", done: false },
   { x: 57.6, z: -17.0, text: 'Note : « Ils ont fermé le tunnel après le dernier accident. »', done: false },
   { x: 62.4, z: -41.0, text: 'Note griffée : « Ça descend derrière toi. Ne te retourne pas. »', done: false },
-  { x: 6.2, z: 10.4, text: "Note du gardien : « Le 7 ne répond plus. La radio parle toute seule la nuit. Ne touche pas au canal 7. »", done: false }
+  { x: 6.2, z: 10.4, text: "Note du gardien : « Le secteur 7 ne répond plus depuis l'accident. La radio parle toute seule la nuit. Ne touchez pas au canal 7. »", done: false },
+  { x: 110.6, z: -49.6, text: "Note : « 14 mars 1998. La presse 7 s'est mise en marche seule. Sept ouvriers. On a condamné le secteur, pas l'usine. »", done: false },
+  { x: 126.4, z: -50.95, text: "Note de Bastien : « Si la radio grésille et que ça parle, ce n'est pas moi. Ne réponds pas. Cours. »", done: false }
 ];
 
 const bunkerGroup = new THREE.Group();
@@ -1600,9 +1601,9 @@ function addBatt(x, y, z, parent) {
   sg.fillStyle = '#0b0f0d'; sg.fillRect(0, 0, 512, 128);
   sg.strokeStyle = '#2f3d36'; sg.lineWidth = 6; sg.strokeRect(4, 4, 504, 120);
   sg.textAlign = 'center'; sg.fillStyle = '#8effc0'; sg.font = '700 46px Helvetica,Arial,sans-serif';
-  sg.fillText('SORTIE', 256, 52);
+  sg.fillText('SECTEUR 7', 256, 52);
   sg.fillStyle = '#d8d2c4'; sg.font = '600 28px Helvetica,Arial,sans-serif';
-  sg.fillText('PARKING — NIVEAU -4', 256, 98);
+  sg.fillText('ACCÈS TECHNIQUE', 256, 98);
   const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
   const sm = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: st }));
   sm.position.set(TUN_X, 3.0, TUN_Z1 + 0.42);
@@ -1650,12 +1651,12 @@ function openHatch() {
   if (hatchDoor) hatchDoor.visible = false;
   if (hatchWheel) hatchWheel.visible = false;
   sfxGate(); bang();
-  document.getElementById('objTitle').textContent = 'sortie';
+  document.getElementById('objTitle').textContent = 'secteur 7';
   const ol = document.getElementById('objLine');
-  ol.textContent = 'Passez la trappe — parking -4';
+  ol.textContent = 'Passez la trappe — secteur 7';
   ol.classList.remove('amber');
   grabScare(); figureAhead(3.4);
-  toast("La trappe cède. De l'air froid monte du parking.");
+  toast("La trappe cède. De l'air froid monte du secteur 7.");
 }
 
 function updateBunker(dt) {
@@ -1731,6 +1732,434 @@ function updateBunker(dt) {
     nextBreath = elapsed + 3.5 + Math.random() * 3;
     sfxBreath();
   }
+}
+
+/* ================================================================== *
+ *  Chapitre 6 : secteur 7 — atelier et salle des machines
+ * ================================================================== */
+const S7_X = 120, S7_H = 7.5, S7_Z0 = 8.0, S7_Z1 = -56.0, S7_EXIT_X = S7_X + 8;
+const S7_BOOTH_X = S7_X + 5.2, S7_BOOTH_Z = -50.2;
+let s7T = 0, s7Teleported = false, s7RadioTaken = false, s7Hold = 0;
+let s7ExitOpen = false, s7ExitT = 0, s7Chase = false, s7ChaseT = 0, s7NextCry = 0, s7NextStep = 0;
+let s7ExitDoor = null, s7ExitCol = null, talkieMesh = null, talkieLed = null;
+const s7Group = new THREE.Group();
+s7Group.visible = false;
+scene.add(s7Group);
+
+function sbox(w, h, d, x, y, z, m, ry = 0, collide = true) {
+  const msh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  msh.position.set(x, y + h / 2, z);
+  msh.rotation.y = ry;
+  msh.receiveShadow = true;
+  s7Group.add(msh);
+  if (collide) {
+    const cs = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+    const ex = (cs * w + sn * d) / 2 + 0.01, ez = (sn * w + cs * d) / 2 + 0.01;
+    colliders.push(new THREE.Box3(new THREE.Vector3(x - ex, y, z - ez), new THREE.Vector3(x + ex, y + h, z + ez)));
+  }
+  return msh;
+}
+
+/* panneau peint : visible seulement dans le faisceau de la lampe */
+function s7Label(lines, w, h, x, y, z, ry = 0, fg = '#c9b98f', bg = '#0b0c0d') {
+  const cw = 512, ch = Math.max(128, Math.round(512 * h / w));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+  g.strokeStyle = 'rgba(160,140,100,.45)'; g.lineWidth = 5; g.strokeRect(5, 5, cw - 10, ch - 10);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = lines.length;
+  lines.forEach((ln, i) => {
+    const fs = Math.round(ch / (n + 1.1) * (i === 0 ? 1.0 : 0.62));
+    g.font = (i === 0 ? '700 ' : '600 ') + fs + 'px Helvetica,Arial,sans-serif';
+    g.fillStyle = i === 0 ? fg : '#8f8a7c';
+    g.fillText(ln, cw / 2, ch * (i + 0.5) / n);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.08 }));
+  m.position.set(x, y, z); m.rotation.y = ry;
+  s7Group.add(m);
+  return m;
+}
+
+/* enseigne lumineuse faible : le seul repère visible dans le noir */
+function s7GlowSign(lines, w, h, x, y, z, ry, rgb = '150,112,52') {
+  const cw = 512, ch = Math.max(96, Math.round(512 * h / w));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = '#08090a'; g.fillRect(0, 0, cw, ch);
+  g.strokeStyle = 'rgba(110,92,58,.7)'; g.lineWidth = 6; g.strokeRect(4, 4, cw - 8, ch - 8);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgb(' + rgb + ')';
+  const n = lines.length;
+  lines.forEach((ln, i) => {
+    const fs = Math.round(ch / n * 0.5);
+    g.font = '700 ' + fs + 'px Helvetica,Arial,sans-serif';
+    g.fillText(ln, cw / 2, ch * (i + 0.5) / n);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
+  m.position.set(x, y, z); m.rotation.y = ry;
+  s7Group.add(m);
+  return m;
+}
+
+(function buildSecteur7() {
+  const S = S7_X, mWood = matCrate, mMetal = matMetal, mDark = matDark, mSteel = matSteel, mRust = bRust, mBar = matBarrel;
+
+  // sol, alcôve de sortie, plafond
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(25.4, 65.2), bFloor);
+  f.rotation.x = -Math.PI / 2; f.position.set(S, 0.004, -24.0); f.receiveShadow = true; s7Group.add(f);
+  const af = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.0), matFloor);
+  af.rotation.x = -Math.PI / 2; af.position.set(S7_EXIT_X, 0.005, 9.9); af.receiveShadow = true; s7Group.add(af);
+  const cl = new THREE.Mesh(new THREE.PlaneGeometry(25.4, 65.2),
+    new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.98, envMapIntensity: 0.03 }));
+  cl.rotation.x = Math.PI / 2; cl.position.set(S, S7_H, -24.0); s7Group.add(cl);
+
+  // murs : le sud est percé de l'issue de secours
+  sbox(0.7, S7_H, 65.2, S - 12.35, 0, -24.0, bWall);
+  sbox(0.7, S7_H, 65.2, S + 12.35, 0, -24.0, bWall);
+  sbox(25.4, S7_H, 0.7, S, 0, S7_Z1 - 0.35, bWall);
+  sbox(19.6, S7_H, 0.7, S - 2.9, 0, S7_Z0 + 0.35, bWall);
+  sbox(3.6, S7_H, 0.7, S + 10.9, 0, S7_Z0 + 0.35, bWall);
+  sbox(2.2, S7_H - 2.6, 0.7, S7_EXIT_X, 2.6, S7_Z0 + 0.35, bWall, 0, false);
+  // alcôve derrière l'issue
+  sbox(0.5, 3.0, 3.8, S7_EXIT_X - 1.45, 0, 9.9, bWall);
+  sbox(0.5, 3.0, 3.8, S7_EXIT_X + 1.45, 0, 9.9, bWall);
+  sbox(3.4, 3.0, 0.5, S7_EXIT_X, 0, 11.6, bWall);
+  sbox(3.4, 0.25, 4.0, S7_EXIT_X, 3.0, 9.9, bWall, 0, false);
+
+  // charpente, poteaux
+  for (let z = 2; z > -54; z -= 7) {
+    sbox(24.4, 0.34, 0.36, S, 6.95, z, mRust, 0, false);
+    sbox(0.46, S7_H, 0.46, S - 9.3, 0, z, bWall);
+    sbox(0.46, S7_H, 0.46, S + 9.3, 0, z, bWall);
+  }
+  // conduites au plafond
+  for (const [ox, r, m] of [[-10.8, 0.16, mRust], [-10.2, 0.1, mSteel], [10.6, 0.13, mRust]]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 64.4, 10), m);
+    p.rotation.x = Math.PI / 2; p.position.set(S + ox, S7_H - 0.3, -24.0); s7Group.add(p);
+  }
+  // chaînes et crochets qui pendent
+  for (const [cx, cz, len] of [[-8.9, -9, 3.4], [-9.2, -19, 2.2], [8.8, -14.5, 2.8], [9.0, -31, 3.8], [-8.7, -44, 2.6], [7.6, -43, 3.1], [-4.4, -37, 1.9], [4.1, -8.5, 2.3]]) {
+    const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 6), mRust);
+    ch.position.set(S + cx, S7_H - len / 2 - 0.1, cz); s7Group.add(ch);
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.028, 6, 12, Math.PI * 1.35), mRust);
+    hook.position.set(S + cx, S7_H - len - 0.12, cz); hook.rotation.y = Math.random() * 3; hook.rotation.z = 0.6;
+    s7Group.add(hook);
+  }
+
+  // machines : presses et tours (côté ouest)
+  const press = z => {
+    sbox(2.6, 1.15, 1.9, S - 6.4, 0, z, mMetal);
+    sbox(0.95, 3.0, 1.1, S - 6.9, 1.15, z, mRust);
+    sbox(1.7, 0.75, 1.4, S - 6.4, 4.15, z, mMetal);
+    sbox(0.5, 0.9, 0.5, S - 6.4, 3.25, z, mSteel, 0, false);
+    s7Label(['PRESSE', '7-' + (z < -20 ? 'B' : 'A')], 1.5, 0.55, S - 5.06, 1.75, z, Math.PI / 2);
+  };
+  const lathe = z => {
+    sbox(1.2, 0.95, 2.9, S - 6.5, 0, z, mDark);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.9, 14), mMetal);
+    b.rotation.x = Math.PI / 2; b.position.set(S - 6.5, 1.25, z + 0.3); s7Group.add(b);
+    sbox(0.7, 0.55, 0.7, S - 6.5, 0.95, z - 1.25, mMetal, 0, false);
+  };
+  press(-8); press(-26); lathe(-17); lathe(-36); lathe(-46);
+
+  // établis et pièces (côté est)
+  for (const z of [-7, -18, -29, -41]) {
+    sbox(2.4, 0.9, 1.05, S + 6.6, 0, z, mWood);
+    sbox(2.5, 0.08, 1.15, S + 6.6, 0.9, z, mSteel, 0, false);
+    sbox(0.5, 0.5, 0.5, S + 6.0, 0.98, z, mDark, 0.3, false);
+    sbox(0.6, 0.35, 0.4, S + 7.1, 0.98, z + 0.15, mMetal, -0.2, false);
+  }
+
+  // casiers (côté ouest, près de l'entrée)
+  for (let i = 0; i < 6; i++) {
+    sbox(0.6, 2.05, 0.62, S - 11.6, 0, -1.2 - i * 0.66, matMetal);
+    sbox(0.04, 0.12, 0.3, S - 11.28, 1.45, -1.2 - i * 0.66, mDark, 0, false);
+  }
+
+  // fûts et caisses
+  const sBarrel = (x, z) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.96, 16), mBar);
+    b.position.set(x, 0.48, z); s7Group.add(b);
+    colliders.push(new THREE.Box3(new THREE.Vector3(x - 0.35, 0, z - 0.35), new THREE.Vector3(x + 0.35, 0.97, z + 0.35)));
+  };
+  sBarrel(S - 8.2, -3.0); sBarrel(S - 8.9, -3.5); sBarrel(S + 8.6, -23.5); sBarrel(S + 9.3, -24.1); sBarrel(S - 8.4, -30.0);
+  for (const [cx, cz, st] of [[-9.0, -23.2, 2], [-8.9, -24.3, 1], [8.8, -3.4, 2], [9.3, -9.5, 1], [-8.8, -41.5, 2], [8.5, -37.0, 2], [7.6, -36.4, 1]]) {
+    for (let i = 0; i < st; i++) sbox(0.95, 0.95, 0.95, S + cx, i * 0.97, cz, mWood, Math.random() * 0.3);
+  }
+
+  // manteaux suspendus : on dirait des silhouettes
+  const coatMat = new THREE.MeshStandardMaterial({ color: 0x23201c, roughness: 0.95, envMapIntensity: 0.05 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0x8a8272, roughness: 0.85, envMapIntensity: 0.05 });
+  const hangingCoat = (x, z, h = 2.35) => {
+    const g = new THREE.Group();
+    const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 1.15, 10), coatMat); coat.position.y = h - 0.72; g.add(coat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), skinMat);
+    head.scale.set(0.9, 1.2, 0.9); head.position.set(0, h + 0.02, 0); head.rotation.z = 0.3; g.add(head);
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.9, 7), coatMat);
+      arm.position.set(s * 0.26, h - 0.75, 0.02); arm.rotation.z = s * 0.14; g.add(arm);
+    }
+    const len = S7_H - h - 0.05;
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, len, 5), mRust);
+    rope.position.y = h + 0.15 + len / 2; g.add(rope);
+    g.position.set(x, 0, z); s7Group.add(g);
+  };
+  hangingCoat(S - 8.6, -13.2); hangingCoat(S + 8.3, -20.6, 2.25); hangingCoat(S - 8.5, -33.5, 2.45);
+
+  // traînée de sang : du milieu de l'atelier jusqu'au poste de garde
+  (function bloodTrail() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 512, 1024);
+    for (let i = 0; i < 26; i++) {
+      const k = i / 26, y = k * 1024, x = 256 + Math.sin(k * 5.2) * 70;
+      g.fillStyle = 'rgba(40,5,4,.5)';
+      g.beginPath(); g.ellipse(x - 34, y, 10, 34, 0.1, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(x + 34, y, 10, 34, -0.1, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 110; i++) {
+      const k = i / 110, y = k * 1024, x = 256 + Math.sin(k * 5.2) * 70 + (Math.random() - 0.5) * 60 * (1 - k * 0.5);
+      const r = 6 + Math.random() * 26 * (1 - k * 0.5);
+      g.fillStyle = 'rgba(' + (48 + Math.random() * 30 | 0) + ',' + (6 + Math.random() * 5 | 0) + ',' + (5 + Math.random() * 4 | 0) + ',' + (0.35 + Math.random() * 0.4) + ')';
+      g.beginPath(); g.ellipse(x, y, r * 1.7, r, Math.random() * 3, 0, 7); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 30),
+      new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.35, metalness: 0.05, depthWrite: false, envMapIntensity: 0.4 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = 0.12;
+    m.position.set(S + 1.6, 0.02, -32.5); s7Group.add(m);
+  })();
+
+  // panneaux peints
+  s7Label(['SECTEUR 7', 'ATELIER — SALLE DES MACHINES'], 6.4, 1.6, S, 4.7, S7_Z1 + 0.02, 0, '#d8c9a2');
+  s7Label(['DANGER', 'PRESSE EN SERVICE'], 1.8, 0.9, S - 11.97, 2.9, -18, Math.PI / 2, '#d9a13a');
+  s7Label(['SECTEUR 6', 'SORTIE PAR LE TUNNEL'], 2.6, 0.9, S + 2.0, 3.1, S7_Z0 - 0.02, Math.PI, '#9aa39b');
+
+  // poste de garde
+  (function booth() {
+    const bx = S7_BOOTH_X, bz = S7_BOOTH_Z, W2 = 3.4, D2 = 3.0, H2 = 2.55, low = 1.0;
+    const glass = new THREE.MeshStandardMaterial({ color: 0x18272c, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.3, envMapIntensity: 0.5, depthWrite: false });
+    sbox(W2 + 0.2, 0.06, D2 + 0.2, bx, 0, bz, mDark, 0, false);
+    sbox(W2, H2, 0.16, bx, 0, bz - D2 / 2, mMetal);
+    for (const sx of [-1, 1]) {
+      sbox(0.16, low, D2, bx + sx * W2 / 2, 0, bz, mMetal);
+      const v = new THREE.Mesh(new THREE.PlaneGeometry(D2 - 0.1, H2 - low - 0.1), glass);
+      v.position.set(bx + sx * (W2 / 2 + 0.09), low + (H2 - low) / 2, bz); v.rotation.y = Math.PI / 2; s7Group.add(v);
+      sbox(0.16, H2 - low, 0.14, bx + sx * W2 / 2, low, bz - D2 / 2 + 0.07, mMetal, 0, false);
+      sbox(0.16, 0.12, D2, bx + sx * W2 / 2, H2 - 0.12, bz, mMetal, 0, false);
+    }
+    const gap = 1.1, sideW = (W2 - gap) / 2;
+    for (const sx of [-1, 1]) {
+      const cxs = bx + sx * (gap / 2 + sideW / 2);
+      sbox(sideW, low, 0.16, cxs, 0, bz + D2 / 2, mMetal);
+      const v = new THREE.Mesh(new THREE.PlaneGeometry(sideW - 0.1, H2 - low - 0.1), glass);
+      v.position.set(cxs, low + (H2 - low) / 2, bz + D2 / 2); s7Group.add(v);
+    }
+    sbox(W2, 0.16, 0.18, bx, H2 - 0.16, bz + D2 / 2, mMetal, 0, false);
+    // bureau, écran mort, chaise renversée
+    sbox(1.9, 0.78, 0.68, bx, 0.06, bz - D2 / 2 + 0.55, mWood);
+    sbox(0.56, 0.4, 0.06, bx - 0.4, 0.95, bz - D2 / 2 + 0.5, mDark, -0.2, false);
+    sbox(0.1, 0.16, 0.1, bx - 0.4, 0.84, bz - D2 / 2 + 0.52, mDark, 0, false);
+    sbox(0.5, 0.08, 0.5, bx + 0.7, 0.12, bz - 0.3, mDark, 0.6, false);
+    sbox(0.08, 0.5, 0.5, bx + 0.95, 0.2, bz - 0.5, mDark, 0.6, false);
+    // la radio de Bastien
+    talkieMesh = new THREE.Group();
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.3), mDark); talkieMesh.add(tb);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 5), mSteel);
+    ant.position.set(-0.05, 0.13, -0.12); talkieMesh.add(ant);
+    talkieLed = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a1a }));
+    talkieLed.position.set(0.03, 0.03, -0.1); talkieMesh.add(talkieLed);
+    talkieMesh.position.set(bx + 0.32, 0.87, bz - D2 / 2 + 0.5);
+    talkieMesh.rotation.y = 0.5;
+    s7Group.add(talkieMesh);
+    // enseigne du poste de garde
+    s7GlowSign(['POSTE DE GARDE'], 2.4, 0.55, bx, 2.86, bz + D2 / 2 + 0.02, 0, '150,112,52');
+  })();
+
+  // issue de secours (rideau métallique) et son enseigne
+  sbox(2.2, 0.4, 0.4, S7_EXIT_X, 2.5, S7_Z0 + 0.3, mRust, 0, false);
+  (function exitDoor() {
+    const g = new THREE.Group();
+    for (let i = 0; i < 8; i++) {
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.3, 0.12), matMetal);
+      sl.position.y = -1.05 + i * 0.31; g.add(sl);
+    }
+    g.position.set(S7_EXIT_X, 1.3, S7_Z0 + 0.3);
+    s7Group.add(g);
+    s7ExitDoor = g;
+    s7ExitCol = new THREE.Box3(new THREE.Vector3(S7_EXIT_X - 1.2, 0, S7_Z0 - 0.2), new THREE.Vector3(S7_EXIT_X + 1.2, 2.7, S7_Z0 + 0.8));
+    colliders.push(s7ExitCol);
+  })();
+  s7GlowSign(['ISSUE DE SECOURS', 'SECTEUR 7 — 6'], 2.4, 0.7, S7_EXIT_X, 3.12, S7_Z0 - 0.03, Math.PI, '70,168,108');
+})();
+
+function enterSecteur7() {
+  if (chapter >= 9) return;
+  chapter = 9; s7T = 0; s7Teleported = false;
+  elUse.classList.remove('on');
+  document.getElementById('objTitle').textContent = 'poste de garde';
+  const ol = document.getElementById('objLine');
+  ol.textContent = 'Rejoignez le poste de garde de Bastien';
+  ol.classList.add('amber');
+  sfxSlam(); whisper(); musicSetTension(0.95);
+  toast('Vous passez la trappe. Le tunnel se referme derrière vous.');
+}
+
+function takeBastienRadio() {
+  if (s7RadioTaken || chapter !== 9 || !s7Teleported) return;
+  s7RadioTaken = true;
+  if (talkieMesh) talkieMesh.visible = false;
+  elUse.classList.remove('on');
+  sfxFuse(); sfxStatic();
+  document.getElementById('objTitle').textContent = 'fuite';
+  const ol = document.getElementById('objLine');
+  ol.textContent = 'Fuyez — issue de secours derrière vous';
+  ol.classList.add('amber');
+  // l'issue de secours se lève au loin
+  s7ExitOpen = true; s7ExitT = 0;
+  s7Chase = true; s7ChaseT = 0; s7NextCry = elapsed + 1.2;
+  if (s7ExitCol) { const i = colliders.indexOf(s7ExitCol); if (i >= 0) colliders.splice(i, 1); s7ExitCol = null; }
+  sfxGate(); bang(); shake = Math.max(shake, 1.0);
+  musicSetTension(1);
+  scareCool = 0; handCool = 0;
+  setTimeout(() => { if (!running || won) return; scareCool = 0; scare(1); worldGlitch(0.45); }, 250);
+  setTimeout(() => { if (!running || won) return; handCool = 0; grabScare(); radioScream(0.9, 'cry'); }, 1300);
+  setTimeout(() => {
+    if (!running || won) return;
+    stalkerCool = 0; if (!stalker.on) stalkerSpawn(); stalkerCool = 2.4;
+    radioSay('… merci d\'être venu. maintenant, cours.', 4200);
+  }, 2700);
+  toast('La radio de Bastien est glacée. Le rideau se lève au loin.', 3400);
+}
+
+function updateS7(dt) {
+  if (chapter !== 9) return;
+  s7T += dt;
+
+  // arrivée : fondu au noir, puis téléportation dans l'atelier 7
+  if (!s7Teleported) {
+    if (s7T > 0.35 && fadeEl) fadeEl.style.opacity = '1';
+    if (s7T > 1.5) {
+      s7Teleported = true;
+      player.pos.set(S7_X, 0, 4.2); player.vel.set(0, 0, 0);
+      player.yaw = 0; player.pitch = 0;
+      s7Group.visible = true; bunkerGroup.visible = false; quaiGroup.visible = false;
+      camera.position.set(player.pos.x, player.eye, player.pos.z);
+      if (fadeEl) fadeEl.style.opacity = '0';
+      sfxSlam(); sfxClang(); whisper(); musicSetTension(0.92);
+      toast("Secteur 7. L'air sent le métal brûlé.", 3400);
+    }
+    return;
+  }
+
+  // la LED de la radio de Bastien clignote sur le bureau
+  if (talkieLed) talkieLed.material.color.setHex(Math.sin(elapsed * 8.5) > 0.15 ? 0xff2a1a : 0x3a0705);
+
+  // le rideau de l'issue de secours se lève
+  if (s7ExitOpen && s7ExitDoor && s7ExitDoor.visible) {
+    s7ExitT += dt;
+    const k = Math.min(1, s7ExitT / 1.3);
+    s7ExitDoor.position.y = 1.3 + k * 2.4;
+    if (Math.random() < dt * 9) sfxServo();
+    if (k >= 1) { s7ExitDoor.visible = false; sfxSlam(); }
+  }
+
+  const x = player.pos.x, z = player.pos.z;
+
+  // anomalies le long de l'atelier
+  if (!scareFlags.s7a && z < 0.8) {
+    scareFlags.s7a = 1;
+    figure(S7_X - 0.8, -14, 3.2); bang(); whisper();
+    torchFlicker = Math.max(torchFlicker, 1.2);
+    radioSay('… tu es entré. il t\'a entendu.', 4200);
+    musicSetTension(0.96);
+  }
+  if (!scareFlags.s7b && z < -11) {
+    scareFlags.s7b = 1;
+    creak(); whisper();
+    figure(S7_X + 5.4, -24, 2.6);
+    torchFlicker = Math.max(torchFlicker, 1.1);
+    radioSay('… ne regarde pas les manteaux.', 3800);
+  }
+  if (!scareFlags.s7c && z < -21) {
+    scareFlags.s7c = 1;
+    scareCool = 0; scare(1);
+    musicSetTension(1);
+  }
+  if (!scareFlags.s7d && z < -30) {
+    scareFlags.s7d = 1;
+    if (!stalker.on) stalkerSpawn();
+    stalkerCool = 9;
+    bang(); sfxSteps();
+    radioSay('… il est derrière toi. il bouge quand tu ne regardes pas.', 4600);
+    torchFlicker = Math.max(torchFlicker, 1.2);
+  }
+  if (!scareFlags.s7e && z < -37) {
+    scareFlags.s7e = 1;
+    handCool = 0; grabScare();
+  }
+  if (!scareFlags.s7f && z < -44) {
+    scareFlags.s7f = 1;
+    figure(S7_BOOTH_X, S7_BOOTH_Z + 1.85, 3.4);
+    sfxStatic(); whisper();
+    radioSay('… poste de garde. sa radio est restée dessus. il ne reste rien d\'autre.', 5200);
+    musicSetTension(1);
+  }
+
+  // la radio de Bastien, sur le bureau du poste de garde
+  if (!s7RadioTaken && talkieMesh) {
+    const dT = Math.hypot(x - talkieMesh.position.x, z - talkieMesh.position.z);
+    if (dT < 2.0) {
+      elUse.classList.add('on');
+      elUseLbl.textContent = 'Maintenir E — prendre la radio de Bastien';
+      s7Hold = keys.KeyE ? Math.min(1.8, s7Hold + dt) : Math.max(0, s7Hold - dt * 1.5);
+      elUseBar.style.width = (s7Hold / 1.8 * 100).toFixed(1) + '%';
+      if (Math.random() < dt * 3) sfxStatic();
+      if (s7Hold >= 1.8) takeBastienRadio();
+    } else {
+      elUse.classList.remove('on');
+      s7Hold = Math.max(0, s7Hold - dt * 2);
+    }
+  }
+
+  // bruits de l'atelier : pas, métal, murmures
+  if (elapsed > s7NextStep) {
+    s7NextStep = elapsed + (s7Chase ? 1.6 : 4.5) + Math.random() * (s7Chase ? 2 : 6);
+    const r = Math.random();
+    if (r < 0.3) sfxSteps();
+    else if (r < 0.55) creak();
+    else if (r < 0.78) sfxClang();
+    else whisper();
+  }
+
+  // la fuite : cris dans la radio, souffle, cœur à fond
+  if (s7Chase) {
+    s7ChaseT += dt;
+    if (elapsed > s7NextCry) {
+      s7NextCry = elapsed + 2.4 + Math.random() * 2.2;
+      const r = Math.random();
+      if (r < 0.42) {
+        radioSay(['… cours !', '… ne te retourne pas !', '… il est derrière toi !', '… la porte ! pousse la porte !'][(Math.random() * 4) | 0], 1700);
+        radioScream(0.55, 'cry');
+      } else if (r < 0.72) {
+        radioScream(0.8 + Math.random() * 0.4, 'scream');
+      } else if (r < 0.88) {
+        sfxSteps();
+      } else {
+        whisper();
+      }
+      shake = Math.max(shake, 0.32);
+      torchFlicker = Math.max(torchFlicker, 0.8);
+    }
+    musicSetTension(1);
+  }
+
+  // issue de secours franchie
+  if (s7ExitOpen && z > 9.3 && Math.abs(x - S7_EXIT_X) < 1.2) winGame();
 }
 
 /* piles, notes, usure de la lampe */
@@ -3364,7 +3793,7 @@ function drawScareFace(g) {
 
 function scare(power = 1) {
   if (!running || scareCool > 0) return;
-  scareCool = 16 + Math.random() * 12;
+  scareCool = 13 + Math.random() * 10;
   mpEvent('scare');
   if (scareEl) {
     clearScareTimers();
@@ -3639,7 +4068,7 @@ let stalkerCool = 22, blackoutCool = 50, torchOffT = 0;
 
 function stalkerSpawn() {
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
-  const d = 9 + Math.random() * 5;
+  const d = s7Chase ? 6 + Math.random() * 3 : 9 + Math.random() * 5;
   stalker.g.position.set(player.pos.x - fx * d, 0, player.pos.z - fz * d);
   stalker.g.visible = true;
   stalker.on = true;
@@ -3758,7 +4187,10 @@ function updateFear(dt) {
   // la présence qui suit
   if (chapter >= 6) {
     stalkerCool -= dt;
-    if (!stalker.on && stalkerCool <= 0) { stalkerSpawn(); stalkerCool = 16 + Math.random() * 14; }
+    if (!stalker.on && stalkerCool <= 0) {
+      stalkerSpawn();
+      stalkerCool = s7Chase ? 2.6 + Math.random() * 1.8 : 16 + Math.random() * 14;
+    }
   }
   if (stalker.on) {
     const dx = stalker.g.position.x - player.pos.x, dz = stalker.g.position.z - player.pos.z;
@@ -3780,14 +4212,15 @@ function updateFear(dt) {
     if (dot > 0.82 && d < 16) {
       stalker.on = false; stalker.g.visible = false;
       sfxStatic(); torchFlicker = 0.9; musicSetTension(0.95);
-      stalkerCool = 14 + Math.random() * 10;
+      stalkerCool = s7Chase ? 1.6 + Math.random() * 1.2 : 14 + Math.random() * 10;
     } else if (d > 1.7) {
-      stalker.g.position.x -= (dx / d) * 0.7 * dt;
-      stalker.g.position.z -= (dz / d) * 0.7 * dt;
+      const spd = s7Chase ? 2.7 : 0.7;
+      stalker.g.position.x -= (dx / d) * spd * dt;
+      stalker.g.position.z -= (dz / d) * spd * dt;
     } else {
       stalker.on = false; stalker.g.visible = false;
       if (Math.random() < 0.55) grabScare(); else scare(1);
-      stalkerCool = 18 + Math.random() * 10;
+      stalkerCool = s7Chase ? 1.8 + Math.random() * 1.4 : 18 + Math.random() * 10;
     }
   }
   // la lampe lâche par moments
@@ -3818,7 +4251,7 @@ function updateFear(dt) {
   radioTick(dt);
   ghostTick(dt);
   panicTick(dt);
-  if (scareCool === 0 && handCool === 0 && chapter >= 2 && Math.random() < dt * 0.02) scare(0.8);
+  if (scareCool === 0 && handCool === 0 && chapter >= 2 && Math.random() < dt * (chapter === 9 ? 0.032 : 0.022)) scare(0.8);
 }
 
 /* ================================================================== *
@@ -3876,7 +4309,7 @@ function enter() {
   elCross.classList.add('on');
   updateCross();
   renderer.domElement.requestPointerLock?.();
-  toast('Trouvez trois fusibles.');
+  toast('Secteur 6. Bastien vous attend au secteur 7.', 3000);
   autoQuality();
   setTimeout(() => {
     if (!document.pointerLockElement && !isTouch) toast('Souris : cliquez-glissez pour tourner la vue.');
@@ -4052,20 +4485,29 @@ let radioHideT = 0, radioTypeT = 0, radioNext = 34 + Math.random() * 24;
 let ghostNext = 88 + Math.random() * 50, ghostJitT = 0, panicV = 0;
 
 const RADIO_AMBIENT = [
-  '… les portes se sont refermées seules.',
-  '… ne comptez pas les couloirs.',
-  '… il marche quand la lampe est éteinte.',
-  '… vous avez entendu la trappe ?',
+  '… valmont n\'a jamais fermé, tu sais.',
+  '… secteur 6. entrepôt 12. on t\'attend.',
+  '… bastien t\'a appelé. bastien n\'aurait pas dû.',
+  '… il porte une lampe comme la tienne.',
+  '… ne compte pas les machines.',
+  '… la presse 7 s\'est remise en route toute seule.',
+  '… tu as entendu la porte ?',
   '… sept. toujours sept.',
-  '… on vous voit dans le couloir.',
-  '… ne répondez pas.',
+  '… ne réponds pas.',
   '… la nuit ne finit pas ici.',
-  '… le quai respire. vous aussi.',
-  '… trois fusibles. il en manquera un.',
-  '… laissez la lampe allumée. pour lui.',
-  '… vous êtes plus bas que vous ne croyez.'
+  '… laisse la lampe allumée. pour lui.',
+  '… tu es plus bas que tu ne crois.'
 ];
-const GHOST_LINES = ['ne regarde pas derrière', 'tu es encore là', 'on t\'attend', 'la porte se ferme', '7', 'il descend'];
+const RADIO_S7 = [
+  '… tu l\'as entendu crier ?',
+  '… il est encore là. il bouge quand tu ne regardes pas.',
+  '… sa radio est restée sur le bureau.',
+  '… ne touche pas à sa radio.',
+  '… il n\'a jamais quitté l\'atelier.',
+  '… les manteaux ne sont pas des manteaux.',
+  '… cours. ne regarde pas derrière.'
+];
+const GHOST_LINES = ['ne regarde pas derrière', 'tu es encore là', 'on t\'attend', 'bastien ?', 'il te voit', 'la porte se ferme', '7', 'il descend', 'secteur 7'];
 
 function radioSay(text, ms = 6400) {
   if (!radioEl || !radioTxt) return;
@@ -4088,30 +4530,111 @@ function radioSay(text, ms = 6400) {
 
 function radioTick(dt) {
   if (!running || won) return;
-  if (!scareFlags.radOpen && elapsed > 26) {
-    scareFlags.radOpen = 1;
-    radioSay('… canal 7, entrepôt 12. quelqu\'un me reçoit ?');
+  // l'appel de Bastien : la radio s'allume, puis il se fait agresser
+  if (!scareFlags.call && elapsed > 2.6) {
+    scareFlags.call = 1;
+    bastienAttack();
   }
   if (!scareFlags.radFuse && fusesFound >= 1) {
     scareFlags.radFuse = 1;
-    radioSay('… un fusible. il en reste deux. dépêchez-vous.');
+    radioSay('… un fusible. il en reste deux. tu n\'es pas seul dans le secteur 6.', 5200);
   }
   if (!scareFlags.rad7 && chapter === 7 && descentTeleported) {
     scareFlags.rad7 = 1;
-    radioSay('… quai moins trois. le pont roulant ne doit pas bouger.');
+    radioSay('… quai moins trois. ne fais pas de bruit. il écoute.', 5200);
   }
   if (!scareFlags.rad8 && chapter === 8 && tunnelTeleported) {
     scareFlags.rad8 = 1;
-    radioSay('… la trappe du fond. faites vite. il descend avec vous.');
+    radioSay('… la trappe au fond. le secteur 7 est juste derrière. ne cours pas encore.', 5600);
   }
   radioNext -= dt;
   if (radioNext <= 0) {
-    radioNext = 46 + Math.random() * 42;
-    const pool = RADIO_AMBIENT.filter((_, i) => i !== scareFlags.lastRadio);
-    const k = (Math.random() * pool.length) | 0;
+    const pool = chapter >= 9 ? RADIO_S7 : RADIO_AMBIENT;
+    radioNext = chapter >= 9 ? 30 + Math.random() * 22 : 44 + Math.random() * 38;
+    let k = (Math.random() * pool.length) | 0;
+    if (k === scareFlags.lastRadio) k = (k + 1) % pool.length;
     scareFlags.lastRadio = k;
     radioSay(pool[k]);
   }
+}
+
+/* l'appel du talkie : Bastien au secteur 7, puis l'agression */
+let callBusy = false;
+function bastienAttack() {
+  if (callBusy) return;
+  callBusy = true;
+  const seq = [
+    [0, () => radioSay('… secteur 6 ? c\'est Bastien. tu m\'entends ?', 3600)],
+    [3500, () => radioSay('… je suis au 7. la salle des machines s\'est remise en route toute seule.', 5000)],
+    [8000, () => { radioSay('… attends. il y a quelqu\'un près des casiers. il me tourne le dos.', 4200); whisper(); }],
+    [11800, () => { radioSay('… non. il se retourne. NON ! RECULE !', 2300); radioScream(0.7, 'cry'); shake = Math.max(shake, 0.5); torchFlicker = Math.max(torchFlicker, 0.9); }],
+    [14000, () => { radioSay('… À L\'AIDE ! IL M\'ATTRAPE ! À L\'AI—', 2500); radioScream(1.25, 'scream'); worldGlitch(0.45); shake = Math.max(shake, 0.8); torchFlicker = Math.max(torchFlicker, 1.6); }],
+    [16200, () => { radioSay('— grésillements —', 1700); sfxStatic(); }],
+    [18000, () => { radioSay('… il a raccroché. non. il n\'a pas raccroché.', 3600); ghostLine('viens au 7', 1100); }],
+    [20800, () => { radioSay('… secteur 6. ne viens pas.', 4200); whisper(); }],
+    [24600, () => {
+      callBusy = false;
+      if (chapter === 1 && !won) {
+        const ol = document.getElementById('objLine');
+        ol.textContent = 'Bastien ne répond plus — ouvrez la porte, puis le secteur 7';
+        ol.classList.add('amber');
+      }
+    }]
+  ];
+  for (const [ms, fn] of seq) setTimeout(() => { fn(); }, ms);
+}
+
+/* voix dans le talkie : appel à l'aide ou hurlement, filtré comme une radio */
+function radioScream(dur = 1.0, kind = 'cry') {
+  if (!actx || muted) return;
+  const t = actx.currentTime;
+  burst(2500, 0.16, 0.09, 'bandpass', 0.2);
+  const out = actx.createGain(); out.gain.value = kind === 'scream' ? 0.34 : 0.26;
+  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1350; bp.Q.value = 0.6;
+  const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420;
+  const shaper = actx.createWaveShaper();
+  const curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3.1); }
+  shaper.curve = curve;
+  bp.connect(hp); hp.connect(shaper); shaper.connect(out); out.connect(sfxBus);
+  const w = actx.createGain(); w.gain.value = 0.45; out.connect(w); w.connect(reverb);
+  // un appel à l'aide = deux poussées courtes ; un hurlement = une longue
+  const parts = kind === 'scream' ? [[0, dur, 470, 1.0]] : [[0, dur * 0.42, 400, 0.95], [dur * 0.56, dur * 0.42, 520, 1.0]];
+  for (const [at, d, f0, lv] of parts) {
+    for (const [det, g] of [[1, 1], [1.04, 0.65], [0.5, 0.4]]) {
+      const o = actx.createOscillator(); o.type = 'sawtooth';
+      const base = f0 * det * (0.92 + Math.random() * 0.16);
+      o.frequency.setValueAtTime(base, t + at);
+      o.frequency.exponentialRampToValueAtTime(base * (kind === 'scream' ? 2.2 : 1.7), t + at + d * 0.22);
+      o.frequency.exponentialRampToValueAtTime(base * 0.68, t + at + d);
+      const lfo = actx.createOscillator(); lfo.frequency.value = 8 + Math.random() * 7;
+      const lg = actx.createGain(); lg.gain.value = 24 + Math.random() * 22;
+      lfo.connect(lg); lg.connect(o.frequency);
+      const og = actx.createGain();
+      og.gain.setValueAtTime(0.0001, t + at);
+      og.gain.exponentialRampToValueAtTime(0.5 * lv * g, t + at + 0.025);
+      og.gain.setValueAtTime(0.42 * lv * g, t + at + d * 0.6);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
+      // résonances de la gorge
+      for (const [ff, q, v] of [[780, 4, 1], [1650, 6, 0.8], [2800, 8, 0.5]]) {
+        const f = actx.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.value = ff * (0.92 + Math.random() * 0.16); f.Q.value = q;
+        const fg = actx.createGain(); fg.gain.value = v;
+        o.connect(f); f.connect(fg); fg.connect(og);
+      }
+      og.connect(bp);
+      o.start(t + at); o.stop(t + at + d + 0.03); lfo.start(t + at); lfo.stop(t + at + d + 0.03);
+    }
+    // souffle du hurlement
+    const n = Math.floor(actx.sampleRate * d);
+    const buf = actx.createBuffer(1, n, actx.sampleRate);
+    const dd = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { const k = i / n; dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.0); }
+    const ns = actx.createBufferSource(); ns.buffer = buf;
+    const ng = actx.createGain(); ng.gain.value = 0.16;
+    ns.connect(ng); ng.connect(bp); ns.start(t + at);
+  }
+  burst(2200, 0.22, 0.07, 'bandpass', 0.3);
 }
 
 function ghostLine(text, dur = 950) {
@@ -4134,7 +4657,7 @@ function ghostTick(dt) {
   if (!running || won || chapter < 2) return;
   ghostNext -= dt;
   if (ghostNext <= 0) {
-    ghostNext = 96 + Math.random() * 90;
+    ghostNext = chapter === 9 ? 34 + Math.random() * 34 : 96 + Math.random() * 90;
     ghostLine(GHOST_LINES[(Math.random() * GHOST_LINES.length) | 0], 780 + Math.random() * 420);
     worldGlitch(0.16);
   }
@@ -4169,7 +4692,9 @@ function insideSolid(p) {
   const inCorr = Math.abs(p.x) < 1.8 - m && p.z < -W / 2 + 0.6 && p.z > LIFT_BACK;
   const inQuai = Math.abs(p.x) < 8.5 - m && p.z < -58.15 && p.z > -79.9;
   const inTun = p.x > 56.2 && p.x < 63.8 && p.z < 5.6 && p.z > -50.4;
-  if (!inHall && !inCorr && !inQuai && !inTun) return true;
+  const inS7 = (Math.abs(p.x - S7_X) < 11.6 - m && p.z > -55.9 + m && p.z < 8.3) ||
+    (p.z >= 8.0 && p.z < 11.35 - m && Math.abs(p.x - S7_EXIT_X) < 1.2 - m);
+  if (!inHall && !inCorr && !inQuai && !inTun && !inS7) return true;
   for (const b of colliders) {
     if (p.y > b.max.y + 0.15 || p.y < b.min.y - 0.15) continue;
     if (p.x > b.min.x - m && p.x < b.max.x + m && p.z > b.min.z - m && p.z < b.max.z + m) return true;
@@ -4200,7 +4725,16 @@ function resolveCollisions(p) {
       }
     }
   }
-  if (p.x > 50) {
+  if (p.x > 100) {
+    // secteur 7 : l'issue de secours mène à l'alcôve
+    if (s7ExitOpen && p.z > 6.5 && Math.abs(p.x - S7_EXIT_X) < 1.1 - r) {
+      p.x = Math.max(S7_EXIT_X - 1.1 + r, Math.min(S7_EXIT_X + 1.1 - r, p.x));
+      p.z = Math.max(-55.9 + r, Math.min(11.35 - r, p.z));
+    } else {
+      p.x = Math.max(S7_X - 12.0 + r, Math.min(S7_X + 12.0 - r, p.x));
+      p.z = Math.max(-56.0 + r, Math.min(7.95 - r, p.z));
+    }
+  } else if (p.x > 50) {
     p.x = Math.max(56.2 + r, Math.min(63.8 - r, p.x));
     p.z = Math.max(-50.3 + r, Math.min(5.6 - r, p.z));
   } else if (p.z > -W / 2) {
@@ -4443,6 +4977,7 @@ function update(dt) {
   updateCorridor(dt);
   updateQuai(dt);
   updateBunker(dt);
+  updateS7(dt);
   updateItems(dt);
   updateFear(dt);
 
@@ -4484,7 +5019,7 @@ function update(dt) {
   if (chapter === 5 && !won && player.pos.z < CORR_END - 0.35 && Math.abs(player.pos.x) < 1.35) startDescent();
 
   if (chapter === 7 && !won && player.pos.z < -79.25 && Math.abs(player.pos.x - QUAI_EXIT_X) < 1.15) goTunnel();
-  if (chapter === 8 && !won && hatchOpen && player.pos.z < -49.7) winGame();
+  if (chapter === 8 && !won && hatchOpen && player.pos.z < -49.7) enterSecteur7();
 
   document.getElementById('timer').textContent = fmt(elapsed);
 }
@@ -4501,8 +5036,8 @@ function winGame() {
   const wl = document.getElementById('winLede');
   if (wl) {
     wl.textContent = foundNotes >= notes.length
-      ? "La trappe est ouverte. Toutes les notes sont en poche. Vous savez maintenant ce qui est resté en bas — et il sait que vous partez."
-      : "La trappe est ouverte. Vous montez vers le parking, niveau -4. Derrière vous, le tunnel se referme.";
+      ? "Vous avez franchi l'issue de secours du secteur 7. Toutes les notes sont en poche : Valmont n'a jamais fermé. Elle attendait quelqu'un du secteur 6. Derrière vous, la radio grésille : « … à la semaine prochaine. »"
+      : "Vous avez franchi l'issue de secours du secteur 7. Derrière vous, la radio de Bastien grésille encore : « … merci d'être venu. » Vous ne vous retournez pas.";
   }
   ghostNext = 999;
   if (panicEl) panicEl.style.opacity = '0';
@@ -4592,7 +5127,21 @@ window.__dbg.quai = () => {
 };
 window.__dbg.state = () => ({ chapter, quaiPower, quaiKey, craneOn, craneDone, won,
   hatchOpen, crankTaken, torchBat: +torchBat.toFixed(1), stalker: stalker.on,
+  s7: { teleported: s7Teleported, radio: s7RadioTaken, exit: s7ExitOpen, chase: s7Chase, hold: +s7Hold.toFixed(2) },
   px: +player.pos.x.toFixed(2), pz: +player.pos.z.toFixed(2), cx: containerGrp.position.x, cy: containerGrp.position.y });
+window.__dbg.s7 = () => { chapter = 9; s7T = 0; s7Teleported = false; };
+window.__dbg.s7Go = () => {
+  chapter = 9; s7T = 99; s7Teleported = true; s7Group.visible = true;
+  bunkerGroup.visible = false; quaiGroup.visible = false;
+  player.pos.set(S7_X, 0, 4.2); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
+  document.getElementById('objTitle').textContent = 'poste de garde';
+  const ol = document.getElementById('objLine');
+  ol.textContent = 'Rejoignez le poste de garde de Bastien';
+  ol.classList.add('amber');
+  if (fadeEl) fadeEl.style.opacity = '0';
+};
+window.__dbg.s7Take = () => { if (s7RadioTaken) return; s7Teleported = true; takeBastienRadio(); };
+window.__dbg.call = () => { scareFlags.call = 1; bastienAttack(); };
 window.__dbg.tunnel = () => { goTunnel(); tunnelT = 99; };
 window.__dbg.items = () => ({ batts: batts.filter(b => !b.taken).length, notes: notes.filter(n => !n.done).length, bat: +torchBat.toFixed(1) });
 window.__dbg.descend = () => { chapter = 5; startDescent(); };
@@ -4726,6 +5275,7 @@ function mpZone() {
   if (chapter <= 5) return 2;
   if (chapter === 6) return descentTeleported ? 3 : 2;
   if (chapter === 7) return 3;
+  if (chapter === 9) return s7Teleported ? 5 : 4;
   return tunnelTeleported ? 4 : 3;
 }
 function mpState(id) {

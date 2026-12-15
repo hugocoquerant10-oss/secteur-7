@@ -1,6 +1,7 @@
 /* Secteur 7 : service worker minimal, pour installer le jeu comme une application.
-   Les pages sont toujours demandées au réseau d'abord : une nouvelle version du jeu s'affiche tout de suite. */
-const CACHE = 'secteur7-v3';
+   La page et assets/index.json sont toujours demandés au réseau d'abord : une nouvelle
+   version du jeu s'affiche tout de suite. Les fichiers de assets/ sont gardés hors ligne. */
+const CACHE = 'secteur7-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -26,9 +27,10 @@ self.addEventListener('fetch', e => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
 
-  // page du jeu : réseau d'abord, cache seulement si hors ligne
+  // page du jeu et liste des données (assets/index.json) : réseau d'abord, cache seulement si hors ligne
   const accept = req.headers.get('accept') || '';
-  if (req.mode === 'navigate' || accept.includes('text/html')) {
+  const isIndex = url.pathname.endsWith('/assets/index.json');
+  if (req.mode === 'navigate' || accept.includes('text/html') || isIndex) {
     e.respondWith(
       fetch(req)
         .then(res => {
@@ -36,7 +38,24 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+        .catch(() => caches.match(req).then(r => r || (isIndex ? null : caches.match('./index.html'))))
+    );
+    return;
+  }
+
+  // données du jeu (assets/tex, assets/snd...) : cache tout de suite, mise à jour en arrière-plan
+  if (url.pathname.includes('/assets/')) {
+    e.respondWith(
+      caches.match(req).then(hit => {
+        const net = fetch(req).then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => hit || Response.error());
+        return hit || net;
+      })
     );
     return;
   }

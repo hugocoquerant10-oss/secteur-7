@@ -302,6 +302,31 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ==================================================================
+ *  Données externes : dossier assets/ (textures, sons).
+ *  Le HTML reste léger ; les gros fichiers vivent à côté, chargés au
+ *  besoin. assets/index.json dit quels fichiers existent. Un fichier
+ *  absent est remplacé par le dessin ou le son fabriqué par le jeu.
+ * ================================================================== */
+const ASSET_BASE = new URL('./assets/', location.href).href;
+const ASSETS = { tex: {}, snd: {}, ok: false };
+async function assetIndexLoad() {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    const res = await fetch(ASSET_BASE + 'index.json', { cache: 'no-cache', signal: ctl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const j = await res.json();
+    for (const grp of ['tex', 'snd']) {
+      const m = j && j[grp];
+      if (!m || typeof m !== 'object') continue;
+      for (const k in m) if (typeof m[k] === 'string') ASSETS[grp][k] = new URL(m[k], ASSET_BASE).href;
+    }
+    ASSETS.ok = true;
+  } catch (e) { /* pas de dossier assets : tout est fabriqué par le jeu */ }
+}
 window.__gameLoaded = true;
 
 /* ================================================================== *
@@ -371,6 +396,49 @@ function normalFrom(src, strength) {
   }
   og.putImageData(img, 0, 0);
   return out;
+}
+
+/* ---- textures en fichier : assets/tex/<nom>.jpg (image carrée, 1024 max) ----
+   image -> canvas carré, taille puissance de 2 (256 à 1024), recadrée au centre */
+function assetImage(url) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('image illisible'));
+    im.src = url;
+  });
+}
+function assetSquare(im) {
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const s = Math.min(iw, ih);
+  let size = 64;
+  while (size * 2 <= 1024 && size * 2 <= s) size *= 2;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, (iw - s) / 2, (ih - s) / 2, s, s, 0, 0, size, size);
+  return c;
+}
+const ASSET_TEX_SRC = {};   // nom -> 'fichier' ou 'dessinée'
+async function assetTexture(name, fallback, nrmStrength) {
+  const url = ASSETS.tex[name];
+  if (!url) { ASSET_TEX_SRC[name] = 'dessinée'; return { c: fallback(), n: null }; }
+  try {
+    const bootTxt = document.querySelector('#boot div:last-child');
+    if (bootTxt) bootTxt.textContent = 'Chargement des données';
+    const c = assetSquare(await assetImage(url));
+    let n = null;
+    if (ASSETS.tex[name + '_n']) {
+      try { n = assetSquare(await assetImage(ASSETS.tex[name + '_n'])); } catch (e) { n = null; }
+    }
+    if (!n) n = normalFrom(c, nrmStrength);
+    ASSET_TEX_SRC[name] = 'fichier';
+    return { c, n };
+  } catch (e) {
+    ASSET_TEX_SRC[name] = 'dessinée (fichier illisible)';
+    return { c: fallback(), n: null };
+  }
 }
 
 /* ---------------- béton ---------------- */
@@ -474,8 +542,22 @@ function cardboardCanvas() {
   return c;
 }
 
-const CONC = concreteCanvas(), WOODC = woodCanvas(), METALC = metalCanvas(), CARDC = cardboardCanvas();
-const CONC_N = normalFrom(CONC, 1.1), WOOD_N = normalFrom(WOODC, 2.0), METAL_N = normalFrom(METALC, 1.3), CARD_N = normalFrom(CARDC, 1.6);
+/* chaque texture peut venir de assets/tex/ : concrete, wood, metal, cardboard
+   (+ <nom>_n pour la carte de normales). Sinon elle est dessinée ici. */
+const TEX_SRC = {
+  concrete:  { make: concreteCanvas,  nrm: 1.1 },
+  wood:      { make: woodCanvas,      nrm: 2.0 },
+  metal:     { make: metalCanvas,     nrm: 1.3 },
+  cardboard: { make: cardboardCanvas, nrm: 1.6 }
+};
+await assetIndexLoad();
+const TEX = {};
+for (const k in TEX_SRC) {
+  const r = await assetTexture(k, TEX_SRC[k].make, TEX_SRC[k].nrm);
+  TEX[k] = { c: r.c, n: r.n || normalFrom(r.c, TEX_SRC[k].nrm) };
+}
+const CONC = TEX.concrete.c, WOODC = TEX.wood.c, METALC = TEX.metal.c, CARDC = TEX.cardboard.c;
+const CONC_N = TEX.concrete.n, WOOD_N = TEX.wood.n, METAL_N = TEX.metal.n, CARD_N = TEX.cardboard.n;
 
 function mat(mapC, nrmC, rx, ry, opt = {}) {
   const m = new THREE.MeshStandardMaterial(Object.assign({
@@ -3188,6 +3270,38 @@ let actx = null, muted = false, reverb = null;
 let masterBus = null, musicBus = null, sfxBus = null;
 let music = null, musicTension = 0, nextBeat = 0, nextCreak = 0, torchFlicker = 0, musicTick = 0;
 
+/* ---- sons en fichier : assets/snd/<nom>.mp3 (ou .ogg, .wav) ----
+   ambiance : boucle pendant la partie
+   cry, scream : cris de Bastien quand il se fait agresser (remplacent les cris fabriqués) */
+const ASSET_AUD = {};
+function assetSndPlay(name, opt = {}) {
+  const url = ASSETS.snd[name];
+  if (!url || muted) return null;
+  const volume = opt.volume === undefined ? 1 : opt.volume;
+  let a = ASSET_AUD[name];
+  if (!a) {
+    try {
+      a = ASSET_AUD[name] = new Audio(url);
+      a.preload = 'auto';
+      a.addEventListener('error', () => { ASSET_AUD[name] = null; });
+    } catch (e) { return null; }
+  }
+  try {
+    a.loop = !!opt.loop;
+    a.volume = Math.max(0, Math.min(1, volume));
+    if (!a.loop || a.paused) { try { a.currentTime = 0; } catch (e) {} }
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+    return a;
+  } catch (e) { return null; }
+}
+function assetSndPause(name, on) {
+  const a = ASSET_AUD[name];
+  if (!a) return;
+  if (on) a.pause();
+  else { const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+}
+
 function audioInit() {
   if (actx) return;
   try {
@@ -3265,6 +3379,7 @@ function musicSetTension(v) {
 }
 
 function musicPause(on) {
+  assetSndPause('ambiance', on);
   if (!musicBus || !actx) return;
   musicBus.gain.setTargetAtTime(on ? 0 : 0.9, actx.currentTime, 0.4);
 }
@@ -4356,6 +4471,8 @@ function enter() {
   if (isTouch) goFullscreen();
   audioInit();
   if (actx && actx.state === 'suspended') actx.resume();
+  // ambiance enregistrée (assets/snd/ambiance) : boucle pendant la partie
+  assetSndPlay('ambiance', { loop: true, volume: 0.5 });
   started = true; running = true;
   // l'appel de Bastien démarre ici : la voix a le droit de parler (geste du joueur)
   if (!scareFlags.call) { scareFlags.call = 1; bastienAttack(); }
@@ -4754,6 +4871,12 @@ function bastienAttack() {
 /* voix dans le talkie : appel à l'aide ou hurlement, filtré comme une radio */
 function radioScream(dur = 1.0, kind = 'cry') {
   if (!actx || muted) return;
+  // cri enregistré dans assets/snd/ (cry, scream) : il remplace le cri fabriqué
+  if (ASSETS.snd[kind]) {
+    assetSndPlay(kind, { volume: 0.9 });
+    burst(2500, 0.16, 0.09, 'bandpass', 0.2);
+    return;
+  }
   const t = actx.currentTime;
   burst(2500, 0.16, 0.09, 'bandpass', 0.2);
   const out = actx.createGain(); out.gain.value = kind === 'scream' ? 0.34 : 0.26;
@@ -5331,6 +5454,7 @@ window.__dbg.grab = () => { handCool = 0; grabScare(); };
 window.__dbg.hand = () => ({ on: handGoing, cool: +handCool.toFixed(1) });
 window.__dbg.radio = txt => radioSay(txt || '… test du canal 7.', 5000);
 window.__dbg.talkie = () => ({ fr: TALKIE.fr.map(v => v.name), male: TALKIE.male && TALKIE.male.name, started: TALKIE.started, last: TALKIE.last, speaking: !!(window.speechSynthesis && speechSynthesis.speaking), static: !!TALKIE.src });
+window.__dbg.assets = () => ({ ok: ASSETS.ok, tex: Object.assign({}, ASSET_TEX_SRC), snd: Object.keys(ASSETS.snd), audio: Object.keys(ASSET_AUD).map(k => ({ k, on: !!(ASSET_AUD[k] && !ASSET_AUD[k].paused), t: ASSET_AUD[k] ? +ASSET_AUD[k].currentTime.toFixed(2) : 0 })) });
 window.__dbg.ghost = txt => ghostLine(txt || 'ne regarde pas derrière');
 window.__dbg.panic = () => +panicV.toFixed(2);
 

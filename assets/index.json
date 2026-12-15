@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "note": "Liste des gros fichiers du jeu. Déposez les fichiers dans assets/tex et assets/snd, puis ajoutez-les ici. Voir assets/README.md.",
+  "tex": {},
+  "snd": {}
+}

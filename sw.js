@@ -1,7 +1,7 @@
 /* Secteur 7 : service worker minimal, pour installer le jeu comme une application.
    La page et assets/index.json sont toujours demandés au réseau d'abord : une nouvelle
    version du jeu s'affiche tout de suite. Les fichiers de assets/ sont gardés hors ligne. */
-const CACHE = 'secteur7-v4';
+const CACHE = 'secteur7-v10';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

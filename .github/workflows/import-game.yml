@@ -8,11 +8,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   import:
     runs-on: ubuntu-latest
     steps:
-      - name: Info
-        run: echo "L'import automatique est desactive. Le jeu se modifie directement dans index.html (voir MODIFIER.md)."
+      - uses: actions/checkout@v4
+      - name: Fetch game
+        run: |
+          URL="https://tmpfiles.org/dl/1797512824.692f51b11b45e2c5/wBAwGPWKkxZW/s7v22.tgz"
+          curl -fsSL "$URL" -o /tmp/s7.tgz
+          file /tmp/s7.tgz
+          tar xzf /tmp/s7.tgz -C .
+          grep -q "secteur7-v22" sw.js
+          ls -l index.html sw.js MODIFIER.md
+          head -c 80 index.html
+      - name: Commit
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A index.html sw.js MODIFIER.md
+          git commit -m "Carnet de bord et sauvegarde automatique" || exit 0
+          git push

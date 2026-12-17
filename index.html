@@ -102,6 +102,33 @@
   #use .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e7dccb;margin-bottom:7px;text-shadow:0 2px 10px #000}
   #use .bar{height:4px;border-radius:2px;background:rgba(233,228,218,.18);overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
   #use .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0c987,#ffe6b0);transition:width .06s linear}
+  /* menu principal, pause, paramètres, sauvegarde */
+  .menuBtns{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:22px 0 14px}
+  .mbtn{
+    font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#e9e4da;text-align:center;
+    background:rgba(20,18,16,.9);border:1px solid rgba(233,228,218,.24);border-radius:3px;padding:13px 22px;
+    box-shadow:none;cursor:pointer;
+  }
+  .mbtn:hover{background:#23201c;color:#fff3e0}
+  .mbtn.primary{color:#151210;background:linear-gradient(#f0d29b,#d8a95f);border-color:transparent;box-shadow:0 10px 30px -12px rgba(255,180,80,.7)}
+  .mbtn.primary:hover{background:linear-gradient(#ffe1ad,#eab86c)}
+  .mbtn:disabled{opacity:.42;cursor:default}
+  .menuInfo{font-size:11px;line-height:1.6;letter-spacing:.04em;color:#8f8a80;max-width:46ch;margin-top:6px}
+  #pause .card{text-align:center}
+  #pause .menuBtns{margin-left:auto;margin-right:auto;text-align:center}
+  .setRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(233,228,218,.1);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e0d6c6}
+  .setRow small{display:block;margin-top:4px;font-size:10px;letter-spacing:.04em;text-transform:none;color:#8f8a80}
+  .setRow select,.setRow input[type=range]{flex:0 0 42%;min-width:130px}
+  .setRow select{font:inherit;font-size:11px;letter-spacing:.08em;color:#e9e4da;background:#101114;border:1px solid #3a3631;border-radius:3px;padding:8px 10px}
+  .setRow input[type=range]{accent-color:#d8a95f}
+  .setRow .tog{flex:0 0 auto;padding:9px 16px;font-size:10px;letter-spacing:.16em;border-radius:3px;background:#1a1815;color:#e9e4da;border:1px solid rgba(233,228,218,.24);box-shadow:none}
+  .setRow .tog:hover{background:#23201c;color:#fff3e0}
+  .setRow .tog.on{background:rgba(240,203,135,.24);border-color:rgba(240,203,135,.85);color:#fff3dc}
+  .setRow .tog.warn{color:#ffcdb8;border-color:rgba(217,120,90,.55)}
+  .setRow .tog:disabled{opacity:.4;cursor:default}
+  .touch .menuBtns{max-width:100%}
+  .touch .setRow{flex-wrap:wrap}
+  .touch .setRow select,.touch .setRow input[type=range]{flex:1 1 100%}
   .hidden{display:none!important}
   /* commandes tactiles */
   #stick{
@@ -206,6 +233,10 @@
     background:radial-gradient(85% 75% at 50% 58%,rgba(214,224,228,.34),rgba(214,224,228,0) 72%);mix-blend-mode:screen}
   #redalert{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;
     background:radial-gradient(120% 100% at 50% 50%,rgba(255,30,20,0) 30%,rgba(170,0,0,.34) 78%,rgba(64,0,0,.78) 100%);mix-blend-mode:screen}
+  #dmg{position:fixed;inset:0;z-index:16;pointer-events:none;opacity:0;transition:opacity .18s;
+    background:radial-gradient(120% 100% at 50% 50%,rgba(255,30,20,0) 28%,rgba(190,0,0,.6) 76%,rgba(60,0,0,.95) 100%)}
+  #obj #hpBar{background:linear-gradient(90deg,#c8452c,#ff8a66)}
+  #obj #hpBarWrap.low i{background:#d9482c}
   #obj .aux{display:none;margin-top:6px;letter-spacing:.16em;color:#ffb35c;font-variant-numeric:tabular-nums}
   #obj .aux.on{display:block;animation:auxp 1s infinite}
   @keyframes auxp{0%,100%{opacity:.65}50%{opacity:1}}
@@ -241,6 +272,12 @@
     font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf8a;background:rgba(20,12,4,.72);
     border:1px solid rgba(255,187,85,.4);border-radius:2px;pointer-events:none}
   #cheatTag.on{display:block}
+  /* secteur 9 : bandes, écran de fin secret */
+  #s9win .card{text-align:center}
+  #s9win h1{font-size:clamp(28px,5vw,46px)}
+  .touch button#s9back{padding:12px 26px}
+  #obj .reeltag{color:#ffc9a8}
+  #obj .reeltag b{color:#ffe2c4}
 </style>
 </head>
 <body>
@@ -250,16 +287,17 @@
 <div id="cross"></div>
 
 <div id="hud">
-  <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span><span class="aux" id="objAux"></span><div class="brow"><span>lampe</span><span class="bbar"><i id="batBar"></i></span></div><div class="brow"><span>souffle</span><span class="bbar"><i id="stamBar"></i></span></div><div class="brow"><span>cassettes <b id="casCount">0/12</b></span><span class="glowtag">bâtons <b id="glowCount">2</b></span></div></div>
+  <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span><span class="aux" id="objAux"></span><div class="brow"><span>lampe</span><span class="bbar"><i id="batBar"></i></span></div><div class="brow"><span>souffle</span><span class="bbar"><i id="stamBar"></i></span></div><div class="brow" id="hpRow" style="display:none"><span>vie</span><span class="bbar" id="hpBarWrap"><i id="hpBar"></i></span></div><div class="brow"><span>cassettes <b id="casCount">0/12</b></span><span class="glowtag">bâtons <b id="glowCount">2</b></span></div><div class="brow" id="reelRow" style="display:none"><span class="reeltag">bandes magnétiques <b id="reelCount">0/3</b></span></div></div>
   <div class="panel" id="clock"><b id="timer">00:00</b></div>
   <div class="panel" id="mp"></div>
-  <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · G bâton lumineux · E maintenir</div>
+  <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · G bâton lumineux · E maintenir · L réécouter la bande</div>
 </div>
 <div id="use"><div class="lbl" id="useLbl">Maintenir E</div><div class="bar"><i id="useBar"></i></div></div>
 <div id="radio"><div class="rid"><span class="led"></span>radio — canal 7</div><div id="radioTxt"></div></div>
 <div id="panic"></div>
 <div id="steam"></div>
 <div id="redalert"></div>
+<div id="dmg"></div>
 <div id="ghostline">ne regarde pas derrière</div>
 
 <div class="screen hidden" id="start">
@@ -274,7 +312,7 @@
       Là-bas, quelqu'un d'autre parle sur la radio. Il faut fermer les vannes, percer le code du sas, puis lancer la purge avant que le cycle ne se referme.
       La lampe s'use : ramassez des piles. Écoutez la radio : les voix parlent vraiment, montez le son. Lisez les notes.
       En multijoueur, créez un salon : un ami entre avec le code à quatre signes et sa lampe éclaire à côté de la vôtre.
-      Douze cassettes se cachent dans l'usine : écoutez-les. Le souffle limite la course ; posez des bâtons lumineux avec G pour éclairer le noir.</p>
+      Dans le hall, un téléphone rose sonne parfois : maintenez E pour décrocher, la cabine de service s'ouvre dans le mur et descend au secteur 9, la station de radio oubliée. Douze cassettes se cachent dans l'usine : écoutez-les. Le souffle limite la course ; posez des bâtons lumineux avec G pour éclairer le noir.</p>
     <div class="keys">
       <kbd>Z Q S D</kbd><span>Marcher (ou W A S D)</span>
       <kbd>Maj</kbd><span>Courir</span>
@@ -285,6 +323,7 @@
       <kbd>F</kbd><span>Lampe torche</span>
       <kbd>V</kbd><span>Vue 1re / 3e personne</span>
       <kbd>G</kbd><span>Poser un bâton lumineux</span>
+      <kbd>Téléphone</kbd><span>Le téléphone rose du hall ouvre la cabine de service vers le secteur 9</span>
       <kbd>Échap</kbd><span>Pause</span>
     </div>
     <p class="fsHint">Sur téléphone : « Entrer » passe le jeu en plein écran. Pour jouer sans la barre de Chrome, ouvrez le menu de Chrome puis « Installer l'application » ou « Ajouter à l'écran d'accueil » : le jeu s'ouvre comme une application, sans onglets. Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ».</p>
@@ -300,15 +339,53 @@
       <div id="mpStatus">Solo. Créez un salon pour jouer à plusieurs.</div>
     </div>
     <button id="enter">Entrer</button>
+    <div style="margin-top:16px"><button id="startBack" class="mbtn" type="button">← Retour au menu</button></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="menu">
+  <div class="card">
+    <div class="kicker">Usine Valmont — 02 h 14</div>
+    <h1>Secteur <span>7</span></h1>
+    <p class="lede">Horreur à la lampe torche dans l'usine Valmont. Lancez une partie, reprenez une sauvegarde ou réglez le jeu.</p>
+    <div class="menuBtns">
+      <button id="menuResume" class="mbtn primary hidden" type="button">Reprendre la partie</button>
+      <button id="menuPlay" class="mbtn primary" type="button">Jouer</button>
+      <button id="menuContinue" class="mbtn" type="button">Continuer</button>
+      <button id="menuSave" class="mbtn" type="button">Sauvegarder la partie</button>
+      <button id="menuSettings" class="mbtn" type="button">Paramètres</button>
+    </div>
+    <div id="menuInfo" class="menuInfo">—</div>
   </div>
 </div>
 
 <div class="screen hidden" id="pause">
-  <div class="card" style="text-align:center">
+  <div class="card">
     <div class="kicker">Pause</div>
     <h1 style="font-size:clamp(26px,4vw,40px)">En suspens</h1>
-    <p class="lede" style="margin:14px auto 26px">Le hall attend. Reprenez quand vous voulez.</p>
-    <button id="resume">Reprendre</button>
+    <p class="lede" style="margin:14px auto 6px">Le hall attend. Reprenez quand vous voulez.</p>
+    <div class="menuBtns">
+      <button id="resume" class="mbtn primary" type="button">Reprendre</button>
+      <button id="pauseSave" class="mbtn" type="button">Sauvegarder la partie</button>
+      <button id="pauseLoad" class="mbtn" type="button">Charger la sauvegarde</button>
+      <button id="pauseSettings" class="mbtn" type="button">Paramètres</button>
+      <button id="pauseMenu" class="mbtn" type="button">Menu principal</button>
+    </div>
+    <div id="pauseInfo" class="menuInfo"></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="settings">
+  <div class="card">
+    <div class="kicker">Options</div>
+    <h1 style="font-size:clamp(26px,4vw,40px)">Paramètres</h1>
+    <div class="setRow"><span>Qualité graphique<small>Plus haute = plus belle, plus lourde pour la machine</small></span><select id="setQuality" aria-label="Qualité graphique"><option value="0">performance</option><option value="1">fluide</option><option value="2">belle · 2K</option><option value="3">ultra · 4K</option></select></div>
+    <div class="setRow"><span>Sensibilité souris<small>Valeur : <b id="setMouseVal">1.00</b></small></span><input id="setMouse" type="range" min="0.2" max="3" step="0.05" aria-label="Sensibilité souris"></div>
+    <div class="setRow"><span>Sensibilité tactile<small>Valeur : <b id="setTouchVal">1.00</b></small></span><input id="setTouch" type="range" min="0.2" max="3" step="0.05" aria-label="Sensibilité tactile"></div>
+    <div class="setRow"><span>Son<small>Effets, radio et ambiance</small></span><button id="setSound" class="tog on" type="button">Activé</button></div>
+    <div class="setRow"><span>Plein écran<small>Sur téléphone et ordinateur</small></span><button id="setFs" class="tog" type="button">Activer</button></div>
+    <div class="setRow"><span>Sauvegarde<small id="setSaveInfo">Aucune sauvegarde</small></span><button id="setWipe" class="tog warn" type="button">Effacer</button></div>
+    <div class="menuBtns" style="margin-top:22px"><button id="setClose" class="mbtn primary" type="button">Retour</button></div>
   </div>
 </div>
 
@@ -325,6 +402,20 @@
       <div>Secteur 8<b id="winS8">OK</b></div>
     </div>
     <button id="again">Rejouer</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="s9win">
+  <div class="card">
+    <div class="kicker">Secteur 9 — fin secrète</div>
+    <h1>La voix.</h1>
+    <p class="lede" id="s9winLede" style="margin:12px auto 0;max-width:42ch">La voix est passée sans vous voir. La station se tait, pour la première fois depuis 1998.</p>
+    <div class="stat">
+      <div>Temps dans le studio<b id="s9winTime">00:00</b></div>
+      <div>Bandes<b id="s9winReels">0/3</b></div>
+      <div>Fréquences<b>3/3</b></div>
+    </div>
+    <button id="s9back">Retourner dans l'usine</button>
   </div>
 </div>
 
@@ -2633,9 +2724,11 @@ function buildLiftGate() {
 
 /* murs + plinthes */
 const T = 0.6;
-// mur nord percé d'une porte : le hall communique avec le couloir de service
+// mur nord percé d'une porte (couloir de service) et de la cabine de service (x 6,4 à 8,8)
 addBox(16.6, HALL, T, -9.3, 0, -W / 2 - T / 2, matWall);
-addBox(16.6, HALL, T, 9.3, 0, -W / 2 - T / 2, matWall);
+addBox(5.4, HALL, T, 3.7, 0, -W / 2 - T / 2, matWall);
+addBox(8.8, HALL, T, 13.2, 0, -W / 2 - T / 2, matWall);
+addBox(2.4, HALL - 2.45, T, 7.6, 2.45, -W / 2 - T / 2, matWall, 0, false);
 addBox(2.0, HALL - 2.45, T, 0, 2.45, -W / 2 - T / 2, matWall, 0, false);
 addBox(W + 2 * T, HALL, T, 0, 0, W / 2 + T / 2, matWall);
 addBox(T, HALL, W, -W / 2 - T / 2, 0, 0, matWall2);
@@ -2685,7 +2778,8 @@ function wallGrime(w, h, x, z, ry) {
   scene.add(m);
 }
 wallGrime(16.6, HALL, -9.3, -W / 2 + 0.012, 0);
-wallGrime(16.6, HALL, 9.3, -W / 2 + 0.012, 0);
+wallGrime(5.4, HALL, 3.7, -W / 2 + 0.012, 0);
+wallGrime(8.8, HALL, 13.2, -W / 2 + 0.012, 0);
 wallGrime(W, HALL, 0, W / 2 - 0.012, Math.PI);
 wallGrime(W, HALL, -W / 2 + 0.012, 0, Math.PI / 2);
 wallGrime(W, HALL, W / 2 - 0.012, 0, -Math.PI / 2);
@@ -5521,7 +5615,7 @@ function updateS8Ambience(dt) {
 }
 
 function updateS8(dt) {
-  if (chapter < 10) return;
+  if (chapter < 10 || chapter > 12) return;
   s8T += dt;
 
   // arrivée : fondu au noir puis téléportation dans la chaufferie
@@ -5868,6 +5962,1043 @@ function updateStamina(dt, sprinting, moving) {
   }
 }
 updateAddsHud();
+
+/* ==================================================================
+ *  Secteur 9 — Radio Valmont (niveau secret, chapitre 13)
+ *  Un téléphone rose sonne dans le hall. Il ouvre la station oubliée :
+ *  accordez trois fréquences (maintenir E, relâcher au bon moment),
+ *  puis entrez dans la cabine et tenez le silence, lampe éteinte.
+ * ================================================================== */
+const S9_CX = 260, S9_Z0 = 18, S9_Z1 = -22;
+const S9_FREQS = [87.6, 96.4, 103.7];          // émetteurs A, B, C (MHz)
+const S9_BAND_MIN = 87.0, S9_BAND_MAX = 108.0; // cadran de 87 à 108 MHz
+const S9_TOL = 0.45;                           // écart accepté pour verrouiller (MHz)
+const S9_SCAN = 2.4;                           // vitesse de balayage (MHz/s)
+const S9_SILENCE = 25;                         // secondes à tenir dans la cabine
+const S9_CONSOLES = [
+  { id: 'A', x: 247.0, z: 2.0, ry: Math.PI / 2, target: S9_FREQS[0] },
+  { id: 'B', x: 273.0, z: 2.0, ry: -Math.PI / 2, target: S9_FREQS[1] },
+  { id: 'C', x: 254.8, z: -8.6, ry: 0, target: S9_FREQS[2] }
+];
+const S9_PHONE = { x: 5.6, z: -15.25 };        // téléphone rose du hall
+const S9_RETURN = { x: 263.6, z: 15.4 };       // téléphone du sas du secteur 9
+const RADIO_S9 = [
+  "… tu entends ? c'est ta propre voix qui passe sur les ondes.",
+  "… la station émet depuis 1998. personne ne l'a jamais éteinte.",
+  "… trois voix, trois fréquences. ne les mélange pas.",
+  "… dans la cabine, le silence est la seule porte de sortie.",
+  "… il n'aime pas la lumière. il n'aime pas le bruit."
+];
+
+let s9PrevChapter = 1, s9PrevPos = { x: 5.6, z: -13.6, yaw: 0 }, s9PrevVis = null, s9PrevObj = null;
+let s9T = 0, s9Teleported = false, s9Entering = false, s9Time = 0;
+const s9Locked = [false, false, false], s9Err = [0, 0, 0], s9Freq = [S9_BAND_MIN, S9_BAND_MIN, S9_BAND_MIN];
+let s9Holding = -1, s9OnAir = false, s9DoorTarget = 0, s9DoorT = 0, s9Door = null, s9DoorCol = null;
+let s9Silence = false, s9SilenceLeft = 0, s9Heard = 0, s9Done = false, s9WinShown = false;
+const s9SilenceAnchor = { x: 0, z: 0 };
+let s9EntityOn = false;
+let s9PhoneRing = 0, s9PhoneNext = 6, s9PhoneHold = 0, s9PhoneHint = false, s9PhoneUse = false, s9PhoneBellT = 0, s9PhoneHalo = null;
+let s9ReturnHold = 0;
+// scènes paranormales du secteur 9 (déclenchées une fois chacune)
+const s9Scenes = { regie: false, band3T: -1, half: false, torchWarn: false, err: 0 };
+let s9Farewell = false;
+let s9Hp = 100, s9AttackT = 0;
+
+const s9Group = new THREE.Group();
+s9Group.visible = false;
+scene.add(s9Group);
+
+/* ---- matériaux du secteur 9 ---- */
+const s9WallMat = mat(CONC, CONC_N, 3, 1.4, { color: 0x4d4a52, roughness: 0.95 });
+const s9FloorMat = mat(CONC, CONC_N, 8, 7, { color: 0x5e5a58, roughness: 0.62, metalness: 0.18, envMapIntensity: 0.5 });
+const s9CabWall = mat(CARDC, CARD_N, 2, 2, { color: 0x3c3630, roughness: 0.98 });
+const s9CabFloor = mat(CONC, CONC_N, 5, 4, { color: 0x4a4642, roughness: 0.9 });
+const s9Acoustic = mat(CARDC, CARD_N, 2, 2, { color: 0x4a3f36, roughness: 0.98 });
+const s9Dark = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.88, metalness: 0.3, envMapIntensity: 0.2 });
+const s9Steel = new THREE.MeshStandardMaterial({ color: 0x7b8288, roughness: 0.44, metalness: 0.92, envMapIntensity: 0.85 });
+const s9DeskMat = mat(METALC, METAL_N, 2, 1, { color: 0x4f5a60, roughness: 0.55, metalness: 0.5, envMapIntensity: 0.45 });
+const s9Glass = new THREE.MeshStandardMaterial({ color: 0x9fb6c0, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.14, envMapIntensity: 0.7, depthWrite: false });
+const s9PhoneMat = new THREE.MeshStandardMaterial({ color: 0xf0509a, roughness: 0.38, metalness: 0.12, emissive: 0x8a1f4f, emissiveIntensity: 0.85, envMapIntensity: 0.6 });
+const s9Cream = new THREE.MeshStandardMaterial({ color: 0xd8cdb4, roughness: 0.6, metalness: 0.05 });
+const s9OnAirMat = new THREE.MeshStandardMaterial({ color: 0x1a0606, emissive: 0xff2a1a, emissiveIntensity: 0.15, roughness: 0.5 });
+const s9CabLampMat = new THREE.MeshStandardMaterial({ color: 0x1a0606, emissive: 0xff3a2a, emissiveIntensity: 0.25, roughness: 0.5 });
+const s9LampMat = new THREE.MeshStandardMaterial({ color: 0x15130d, emissive: 0xffd9a4, emissiveIntensity: 0.45, roughness: 0.5 });
+const s9LampMats = [s9LampMat];
+const s9LedMats = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ color: 0x1a1408, emissive: 0xffb43c, emissiveIntensity: 0.5, roughness: 0.4 }));
+const s9ReelMat = new THREE.MeshStandardMaterial({ color: 0x4a3d2c, roughness: 0.5, metalness: 0.3, emissive: 0x3a2408, emissiveIntensity: 0.9, envMapIntensity: 0.4 });
+const s9ReelTape = new THREE.MeshStandardMaterial({ color: 0x9a6226, roughness: 0.6, emissive: 0x7a4410, emissiveIntensity: 1.2 });
+
+/* ---- helpers de construction ---- */
+function b9(w, h, d, x, y, z, m, ry = 0, collide = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.position.set(x, y + h / 2, z);
+  mesh.rotation.y = ry;
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  s9Group.add(mesh);
+  if (collide) {
+    const cs = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+    const ex = (cs * w + sn * d) / 2 + 0.01, ez = (sn * w + cs * d) / 2 + 0.01;
+    colliders.push(new THREE.Box3(new THREE.Vector3(x - ex, y, z - ez), new THREE.Vector3(x + ex, y + h, z + ez)));
+  }
+  return mesh;
+}
+function s9col(cx, cz, w, d, ry, h) {
+  const cs = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+  const ex = (cs * w + sn * d) / 2 + 0.01, ez = (sn * w + cs * d) / 2 + 0.01;
+  colliders.push(new THREE.Box3(new THREE.Vector3(cx - ex, 0, cz - ez), new THREE.Vector3(cx + ex, h, cz + ez)));
+}
+function s9sign(lines, w, h, x, y, z, ry = 0, opt = {}) {
+  const cw = 512, ch = Math.max(64, Math.round(512 * h / w));
+  const c = document.createElement('canvas'); c.width = cw * 2; c.height = ch * 2;
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  g.fillStyle = opt.bg || '#0b0e0e'; g.fillRect(0, 0, cw, ch);
+  if (opt.border !== false) {
+    g.strokeStyle = opt.borderColor || 'rgba(150,150,130,.45)';
+    g.lineWidth = Math.max(3, ch * 0.03); g.strokeRect(4, 4, cw - 8, ch - 8);
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = lines.length;
+  lines.forEach((ln, i) => {
+    const o = typeof ln === 'string' ? { t: ln } : ln;
+    let fs = o.size || Math.round(ch / (n + 0.6) * (i === 0 ? 0.62 : 0.42));
+    g.font = `${o.weight || 700} ${fs}px Helvetica,Arial,sans-serif`;
+    try {
+      const tw = g.measureText(o.t).width;
+      if (tw > cw * 0.9) { fs = Math.floor(fs * cw * 0.9 / tw); g.font = `${o.weight || 700} ${fs}px Helvetica,Arial,sans-serif`; }
+    } catch (e) {}
+    g.fillStyle = o.color || (i === 0 ? (opt.fg || '#ded7c4') : '#9a9586');
+    g.fillText(o.t, cw / 2, o.y !== undefined ? ch * o.y : ch * (i + 0.55) / n);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const base = { map: t, transparent: !!opt.transparent, opacity: opt.opacity === undefined ? 1 : opt.opacity };
+  const m = opt.basic ? new THREE.MeshBasicMaterial(base)
+    : new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.86, metalness: 0.05, envMapIntensity: 0.1 }, base));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  mesh.position.set(x, y, z); mesh.rotation.y = ry;
+  s9Group.add(mesh);
+  return mesh;
+}
+function s9Halo(x, y, z, s = 1.2, color = 0xffd9a4, op = 0.2) {
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
+  spr.scale.set(s, s, 1); spr.position.set(x, y, z); s9Group.add(spr); return spr;
+}
+function fmtFreq(f) { return f.toFixed(1).replace('.', ','); }
+function s9Obj(title, line, amber = true) {
+  document.getElementById('objTitle').textContent = title;
+  const ol = document.getElementById('objLine');
+  ol.textContent = line;
+  ol.classList.toggle('amber', amber);
+}
+
+/* ---- cadrans des consoles ---- */
+const s9DialCv = [], s9DialTex = [];
+for (let i = 0; i < 3; i++) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  s9DialCv.push(c); s9DialTex.push(t);
+}
+function s9DrawDial(i) {
+  const c = s9DialCv[i], g = c.getContext('2d');
+  const W = 512, H = 256;
+  const locked = s9Locked[i], err = s9Err[i] > 0;
+  const col = locked ? '#6dffab' : err ? '#ff5a3c' : '#7dffd2';
+  g.fillStyle = '#050a08'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(125,255,210,.25)'; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12);
+  g.textAlign = 'center';
+  g.fillStyle = '#6f9a88'; g.font = '700 26px "Courier New",monospace';
+  g.fillText('ÉMETTEUR ' + S9_CONSOLES[i].id + (locked ? ' — VERROUILLÉ' : ''), W / 2, 44);
+  g.fillStyle = col; g.font = '700 92px "Courier New",monospace';
+  g.fillText(s9Freq[i].toFixed(1), W / 2 - 34, 148);
+  g.font = '700 28px "Courier New",monospace'; g.fillStyle = '#6f9a88';
+  g.fillText('MHz', W / 2 + 132, 148);
+  const x0 = 46, x1 = W - 46, y = 208;
+  g.strokeStyle = 'rgba(125,255,210,.45)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+  g.font = '600 17px "Courier New",monospace'; g.fillStyle = '#6f9a88';
+  for (let f = 87; f <= 108; f++) {
+    const px = x0 + (f - 87) / 21 * (x1 - x0);
+    const big = f % 3 === 0;
+    g.beginPath(); g.moveTo(px, y); g.lineTo(px, y - (big ? 15 : 7)); g.stroke();
+    if (big) g.fillText(String(f), px, y + 22);
+  }
+  const nx = x0 + (s9Freq[i] - 87) / 21 * (x1 - x0);
+  g.fillStyle = col; g.fillRect(nx - 3, y - 32, 6, 38);
+  g.beginPath(); g.moveTo(nx, y - 32); g.lineTo(nx - 9, y - 46); g.lineTo(nx + 9, y - 46); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.25)';
+  for (let yy = 0; yy < H; yy += 4) g.fillRect(0, yy, W, 1.5);
+  s9DialTex[i].needsUpdate = true;
+}
+
+/* ---- le téléphone rose (hall et sas du secteur 9) ---- */
+function buildPhoneModel(parent, x, z) {
+  const g = new THREE.Group();
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.78, 0.6), s8ConsoleMat);
+  desk.position.set(x, 0.39, z); desk.castShadow = true; desk.receiveShadow = true; g.add(desk);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.05, 0.68), matCrate);
+  top.position.set(x, 0.8, z); top.castShadow = true; g.add(top);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.28), s9PhoneMat);
+  body.position.set(x, 0.88, z); body.castShadow = true; g.add(body);
+  const handset = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.1), s9PhoneMat);
+  handset.position.set(x, 0.96, z); handset.castShadow = true; g.add(handset);
+  for (const sx of [-0.17, 0.17]) {
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 12), s9PhoneMat);
+    ear.position.set(x + sx, 0.95, z); g.add(ear);
+  }
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 16), s9Cream);
+  dial.position.set(x, 0.935, z + 0.06); g.add(dial);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0xff5fb0, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(0.9, 0.9, 1); halo.position.set(x, 1.08, z); g.add(halo);
+  parent.add(g);
+  addCollider(x - 0.63, z - 0.35, x + 0.63, z + 0.35, 0, 0.82);
+  return halo;
+}
+s9PhoneHalo = buildPhoneModel(scene, S9_PHONE.x, S9_PHONE.z);
+buildPhoneModel(s9Group, S9_RETURN.x, S9_RETURN.z);
+
+/* ================================================================== *
+ *  La cabine de service : hall (secteur 6) <-> studio 9.
+ *  Plus de téléportation : le téléphone du hall ouvre la cabine, on entre,
+ *  les portes se ferment, la cabine descend (la lumière lâche un instant),
+ *  puis les portes s'ouvrent sur le studio.
+ * ================================================================== */
+const RLIFT_H = { x: 7.6, z: -17.0, dir: -1 };   // hall : porte vers le sud (+z), cabine vers -z
+const RLIFT_S = { x: 260, z: 15.4, dir: 1 };     // studio 9 : porte vers le nord (-z), cabine vers +z
+const rLift = { unlocked: false, phase: 'idle', dest: null, t: 0, sndT: 0, swapped: false, door: 0, doorTarget: 0, hold: 0 };
+const rLiftParts = [], rLiftCols = [], rLiftLampMats = [], rLiftBtnMats = [];
+let s9Visited = false, s9IntroShown = false;
+const rLiftWallMat = new THREE.MeshStandardMaterial({ color: 0x343a3e, roughness: 0.62, metalness: 0.45, envMapIntensity: 0.3 });
+const rLiftFloorMat = new THREE.MeshStandardMaterial({ color: 0x3a4044, roughness: 0.5, metalness: 0.55, envMapIntensity: 0.35 });
+const rLiftDoorMat = new THREE.MeshStandardMaterial({ color: 0x59646a, roughness: 0.42, metalness: 0.75, envMapIntensity: 0.5 });
+const rLiftBtnMat = new THREE.MeshStandardMaterial({ color: 0x2a1a08, emissive: 0xffa030, emissiveIntensity: 1.1, roughness: 0.4 });
+const rLiftLampMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, emissive: 0xffe0b0, emissiveIntensity: 0.85, roughness: 0.5 });
+function rLiftSignTex(main, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0e0e'; g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = 'rgba(150,150,130,.45)'; g.lineWidth = 4; g.strokeRect(4, 4, 504, 120);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ded7c4'; g.font = '700 46px Helvetica,Arial,sans-serif'; g.fillText(main, 256, 46);
+  g.fillStyle = '#9a9586'; g.font = '600 24px Helvetica,Arial,sans-serif'; g.fillText(sub, 256, 94);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function buildRLift(parent, cfg, main, sub) {
+  const cx = cfg.x, zd = cfg.z, dir = cfg.dir;
+  const D = 2.6, zmid = zd + dir * D / 2, zback = zd + dir * D;
+  const g = new THREE.Group();
+  const bx = (w, h, d, x, y, z, m, collide = true) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y + h / 2, z);
+    mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+    if (collide) colliders.push(new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)));
+    return mesh;
+  };
+  // sol, plafond, murs, fond
+  bx(2.44, 0.06, D, cx, 0, zmid, rLiftFloorMat, false);
+  bx(2.44, 0.1, D, cx, 2.54, zmid, rLiftWallMat, false);
+  bx(0.12, 2.5, D, cx - 1.16, 0, zmid, rLiftWallMat);
+  bx(0.12, 2.5, D, cx + 1.16, 0, zmid, rLiftWallMat);
+  bx(2.44, 2.5, 0.12, cx, 0, zback + dir * 0.06, rLiftWallMat);
+  // façade : deux montants larges (poches des panneaux) et linteau
+  for (const s of [-1, 1]) bx(1.05, 2.5, 0.3, cx + s * 1.575, 0, zd, s9Steel);
+  bx(2.1, 0.36, 0.3, cx, 2.16, zd, s9Steel, false);
+  // porte coulissante : deux panneaux
+  const dz = zd + dir * 0.16;
+  for (const s of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.16, 0.08), rLiftDoorMat);
+    p.position.set(cx + s * 0.525, 1.08, dz); p.castShadow = true; p.receiveShadow = true; g.add(p);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.1, 0.02), s9Dark);
+    band.position.set(cx + s * 0.525, 1.05, dz - dir * 0.05); g.add(band);
+    rLiftParts.push({ m: p, band, x: cx + s * 0.525, s });
+  }
+  const col = new THREE.Box3(new THREE.Vector3(cx - 1.06, 0, dz - 0.2), new THREE.Vector3(cx + 1.06, 2.16, dz + 0.2));
+  rLiftCols.push(col); colliders.push(col);
+  // plafonnier + halo
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.55), rLiftLampMat.clone());
+  lamp.position.set(cx, 2.46, zmid); g.add(lamp); rLiftLampMats.push(lamp.material);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0xffe0b0, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(1.3, 1.3, 1); halo.position.set(cx, 2.3, zmid); g.add(halo);
+  // panneau de commande intérieur (mur côté droit)
+  const px = cx + 1.085, pz = zd + dir * 0.55;
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.2), s9Dark); plate.position.set(px, 1.25, pz); g.add(plate);
+  for (let i = 0; i < 2; i++) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), rLiftBtnMat.clone());
+    b.rotation.z = Math.PI / 2; b.position.set(px - 0.02, 1.33 - i * 0.14, pz); g.add(b); rLiftBtnMats.push(b.material);
+  }
+  // enseigne sur le linteau, côté extérieur
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.3), new THREE.MeshBasicMaterial({ map: rLiftSignTex(main, sub) }));
+  sign.position.set(cx, 2.34, zd - dir * 0.16); sign.rotation.y = dir < 0 ? 0 : Math.PI; g.add(sign);
+  parent.add(g);
+  return g;
+}
+buildRLift(scene, RLIFT_H, 'SERVICE', 'STUDIO 9 — NIVEAU -1');
+buildRLift(s9Group, RLIFT_S, 'SERVICE', 'USINE — SECTEUR 6');
+function rLiftSetDoorCols(closed) {
+  for (const c of rLiftCols) {
+    const i = colliders.indexOf(c);
+    if (closed && i < 0) colliders.push(c);
+    else if (!closed && i >= 0) colliders.splice(i, 1);
+  }
+}
+function startS9LiftRide(dest) {
+  if (rLift.phase !== 'idle') return;
+  rLift.phase = 'closing'; rLift.dest = dest; rLift.t = 0; rLift.swapped = false;
+  rLift.doorTarget = 0; rLift.hold = 0;
+  s9PhoneUse = false; s9ReturnHold = 0;
+  elUse.classList.remove('on');
+  player.vel.set(0, 0, 0);
+  if (dest === 'down') {
+    s9PrevChapter = chapter;
+    const ot = document.getElementById('objTitle'), ol = document.getElementById('objLine');
+    s9PrevObj = { title: ot.textContent, line: ol.textContent, amber: ol.classList.contains('amber') };
+    s9PrevVis = { s7: s7Group.visible, s8: s8Group.visible, bunker: bunkerGroup.visible, quai: quaiGroup.visible };
+  }
+  sfxSlam(); creak(); tone(46, 0.9, 0.2, 'sawtooth', 36);
+  toast(dest === 'down' ? 'La cabine descend vers le studio 9.' : 'La cabine remonte vers le hall.', 2600);
+}
+function rLiftSwap() {
+  if (rLift.dest === 'down') {
+    if (stalker.on) { stalker.on = false; stalker.g.visible = false; }
+    chapter = 13; s9T = 0; s9Teleported = true; s9Entering = false;
+    player.pos.set(RLIFT_S.x, 0, RLIFT_S.z + 1.3); player.vel.set(0, 0, 0);
+    player.yaw = 0; player.pitch = 0;
+    s9Group.visible = true; s7Group.visible = false; s8Group.visible = false; bunkerGroup.visible = false; quaiGroup.visible = false;
+    camera.position.set(player.pos.x, player.eye, player.pos.z);
+    s9Hp = 100; s9AttackT = 0; s9Silence = false; s9EntityOn = false; s9Holding = -1; s9ReturnHold = 0;
+    if (s9Entity) s9Entity.visible = false;
+    if (!s9Visited) {
+      s9Visited = true; s9Time = 0;
+      s9Scenes.regie = false; s9Scenes.band3T = -1; s9Scenes.half = false; s9Scenes.torchWarn = false; s9Scenes.err = 0;
+      s9Obj('secteur 9', 'Accordez les trois fréquences de la régie', true);
+    }
+    updateS9Hud();
+  } else {
+    s9Silence = false; s9EntityOn = false; s9Holding = -1; s9AttackT = 0;
+    if (s9Entity) s9Entity.visible = false;
+    s9Group.visible = false;
+    if (s9PrevVis) { s7Group.visible = s9PrevVis.s7; s8Group.visible = s9PrevVis.s8; bunkerGroup.visible = s9PrevVis.bunker; quaiGroup.visible = s9PrevVis.quai; }
+    chapter = s9PrevChapter;
+    player.pos.set(RLIFT_H.x, 0, RLIFT_H.z - 1.35); player.vel.set(0, 0, 0);
+    player.yaw = Math.PI; player.pitch = 0;
+    camera.position.set(player.pos.x, player.eye, player.pos.z);
+    const aux = document.getElementById('objAux'); if (aux) { aux.classList.remove('on'); aux.textContent = ''; }
+    if (s9PrevObj) {
+      document.getElementById('objTitle').textContent = s9PrevObj.title;
+      const ol = document.getElementById('objLine');
+      ol.textContent = s9PrevObj.line; ol.classList.toggle('amber', s9PrevObj.amber);
+    }
+    updateS9Hud();
+  }
+}
+function rLiftArrived() {
+  if (rLift.dest === 'down') {
+    if (!s9IntroShown) {
+      s9IntroShown = true;
+      radioSay("… secteur neuf. radio valmont. personne n'a éteint la station.", 4800, 'e');
+      toast('Secteur 9 — Radio Valmont. La régie attend.', 3200);
+    } else {
+      const n = s9Locked.filter(Boolean).length;
+      if (s9Done) s9Obj('secteur 9', 'La voix est passée. Prenez la cabine pour remonter au hall.', false);
+      else if (s9OnAir) s9Obj('secteur 9', s9Silence ? 'Ne bougez pas. Éteignez la lampe.' : 'Entrez dans la cabine — ne bougez plus, lampe éteinte', true);
+      else s9Obj('secteur 9', 'Accordez les trois fréquences de la régie (' + n + '/3)', n < 3);
+      toast('Secteur 9 — Radio Valmont.', 2400);
+    }
+  } else {
+    toast("Retour dans le hall. Le téléphone rose s'est tu.", 3000);
+    if (s9Done && !s9Farewell) {
+      s9Farewell = true;
+      setTimeout(() => { if (running && chapter !== 13) ghostLine('… à la prochaine émission.', 1500); }, 1400);
+    }
+  }
+}
+function updateRadioLift(dt) {
+  const dd = rLift.doorTarget - rLift.door;
+  if (Math.abs(dd) > 0.001) rLift.door += dd * Math.min(1, dt * 2.6);
+  else rLift.door = rLift.doorTarget;
+  const off = rLift.door * 1.04;
+  for (const p of rLiftParts) { const nx = p.x + p.s * off; p.m.position.x = nx; p.band.position.x = nx; }
+  rLiftSetDoorCols(rLift.doorTarget < 0.5);
+  const moving = rLift.phase === 'moving';
+  for (const m of rLiftLampMats) m.emissiveIntensity = moving ? (Math.random() < 0.18 ? 0.08 : 0.95) : 0.85 + Math.sin(elapsed * 2.1) * 0.1;
+  for (const m of rLiftBtnMats) m.emissiveIntensity = 0.9 + Math.sin(elapsed * 3.4) * 0.35;
+  if (!running || won) return;
+  if (rLift.phase === 'idle') {
+    if (rLift.unlocked && rLift.door > 0.85) {
+      const px = player.pos.x, pz = player.pos.z;
+      const inHallCab = chapter !== 13 && Math.abs(px - RLIFT_H.x) < 0.85 && pz < RLIFT_H.z - 0.45 && pz > RLIFT_H.z - 2.6;
+      const inS9Cab = chapter === 13 && !s9Silence && Math.abs(px - RLIFT_S.x) < 0.85 && pz > RLIFT_S.z + 0.45 && pz < RLIFT_S.z + 2.6;
+      if (inHallCab || inS9Cab) {
+        elUse.classList.add('on');
+        elUseLbl.textContent = inHallCab ? 'Maintenir E — descendre au studio 9' : 'Maintenir E — remonter au hall (secteur 6)';
+        rLift.hold = keys.KeyE ? Math.min(1.2, rLift.hold + dt) : Math.max(0, rLift.hold - dt * 1.5);
+        elUseBar.style.width = (rLift.hold / 1.2 * 100).toFixed(1) + '%';
+        if (rLift.hold >= 1.2) { rLift.hold = 0; startS9LiftRide(inHallCab ? 'down' : 'up'); }
+      } else rLift.hold = Math.max(0, rLift.hold - dt * 2);
+    } else rLift.hold = 0;
+    return;
+  }
+  if (rLift.phase === 'closing') {
+    rLift.t += dt;
+    if (rLift.t >= 1.1) { rLift.phase = 'moving'; rLift.t = 0; rLift.sndT = 0; sfxPower(); tone(58, 0.8, 0.16, 'sawtooth', 44); }
+    return;
+  }
+  if (rLift.phase === 'moving') {
+    rLift.t += dt;
+    shake = Math.max(shake, 0.3);
+    torchFlicker = Math.max(torchFlicker, 0.45);
+    rLift.sndT -= dt;
+    if (rLift.sndT <= 0) {
+      rLift.sndT = 0.45 + Math.random() * 0.5;
+      tone(42 + Math.random() * 20, 0.45, 0.12, 'sawtooth', 32 + Math.random() * 12);
+      if (Math.random() < 0.45) creak();
+    }
+    const f = fadeEl;
+    if (rLift.t > 2.5 && rLift.t < 3.0) { if (f) f.style.opacity = ((rLift.t - 2.5) / 0.5).toFixed(2); }
+    if (rLift.t >= 3.0 && !rLift.swapped) { rLift.swapped = true; rLiftSwap(); if (f) f.style.opacity = '1'; sfxStatic(); }
+    if (rLift.t > 3.05 && rLift.t < 3.7) { if (f) f.style.opacity = Math.max(0, 1 - (rLift.t - 3.05) / 0.65).toFixed(2); }
+    if (rLift.t >= 3.7 && f) f.style.opacity = '0';
+    if (rLift.t >= 6.2) { rLift.phase = 'opening'; rLift.doorTarget = 1; sfxClang(); tone(740, 0.16, 0.05, 'triangle', 980); creak(); }
+    return;
+  }
+  if (rLift.phase === 'opening') {
+    if (rLift.door > 0.9) { rLift.phase = 'idle'; rLiftArrived(); rLift.dest = null; }
+  }
+}
+
+/* ---- la station : régie et cabine ---- */
+const s9Consoles = [];
+let s9OnAirMesh = null;
+(function buildS9() {
+  // sols et plafonds
+  const f1 = new THREE.Mesh(new THREE.PlaneGeometry(32, 28), s9FloorMat);
+  f1.rotation.x = -Math.PI / 2; f1.position.set(260, 0.003, 4); f1.receiveShadow = true; s9Group.add(f1);
+  const f2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), s9CabFloor);
+  f2.rotation.x = -Math.PI / 2; f2.position.set(260, 0.004, -16); f2.receiveShadow = true; s9Group.add(f2);
+  const c1 = new THREE.Mesh(new THREE.PlaneGeometry(32.6, 28.6), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.97, envMapIntensity: 0.05 }));
+  c1.rotation.x = Math.PI / 2; c1.position.set(260, 4.6, 4); s9Group.add(c1);
+  const c2 = new THREE.Mesh(new THREE.PlaneGeometry(18.6, 12.6), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.97, envMapIntensity: 0.05 }));
+  c2.rotation.x = Math.PI / 2; c2.position.set(260, 3.4, -16); s9Group.add(c2);
+  // murs de la régie
+  b9(0.6, 4.6, 28.6, 243.7, 0, 4, s9WallMat);
+  b9(0.6, 4.6, 28.6, 276.3, 0, 4, s9WallMat);
+  b9(32.6, 4.6, 0.6, 260, 0, 18.3, s9WallMat);
+  // mur nord : parties pleines, vitres sur la cabine, porte
+  b9(7.0, 4.6, 0.6, 247.5, 0, -10.3, s9WallMat);
+  b9(7.0, 4.6, 0.6, 272.5, 0, -10.3, s9WallMat);
+  for (const cx of [254.6, 265.4]) {
+    b9(7.2, 1.0, 0.6, cx, 0, -10.3, s9WallMat);
+    b9(7.2, 2.2, 0.6, cx, 2.4, -10.3, s9WallMat, 0, false);
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.4), s9Glass);
+    gl.position.set(cx, 1.7, -10.29); s9Group.add(gl);
+    const gl2 = gl.clone(); gl2.rotation.y = Math.PI; gl2.position.z = -10.31; s9Group.add(gl2);
+    b9(0.08, 1.4, 0.12, cx - 3.56, 1.0, -10.3, s9Dark, 0, false);
+    b9(0.08, 1.4, 0.12, cx + 3.56, 1.0, -10.3, s9Dark, 0, false);
+  }
+  b9(3.6, 2.2, 0.6, 260, 2.4, -10.3, s9WallMat, 0, false);
+  // cabine
+  b9(0.6, 3.4, 12.6, 250.7, 0, -16, s9CabWall);
+  b9(0.6, 3.4, 12.6, 269.3, 0, -16, s9CabWall);
+  b9(19.2, 3.4, 0.6, 260, 0, -22.3, s9CabWall);
+  for (const pz of [-12.4, -14.4, -16.4, -18.4, -20.4]) {
+    b9(0.05, 1.3, 1.3, 251.03, 1.0, pz, s9Acoustic, 0, false);
+    b9(0.05, 1.3, 1.3, 268.97, 1.0, pz, s9Acoustic, 0, false);
+  }
+  for (const px of [254.0, 256.6, 263.4, 266.0]) b9(1.3, 1.3, 0.05, px, 1.0, -21.97, s9Acoustic, 0, false);
+  // porte coulissante de la cabine
+  s9Door = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 0.14), s9Steel);
+  s9Door.position.set(260, 1.2, -10.3); s9Door.castShadow = true; s9Door.receiveShadow = true;
+  s9Group.add(s9Door);
+  const dplate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.28, 0.03), s9Dark);
+  dplate.position.set(0, 0.55, 0.08); s9Door.add(dplate);
+  s9DoorCol = new THREE.Box3(new THREE.Vector3(258.2, 0, -10.5), new THREE.Vector3(261.8, 2.4, -10.1));
+  colliders.push(s9DoorCol);
+  // enseigne ON AIR au-dessus de la porte
+  s9OnAirMesh = s9sign([{ t: 'ON AIR', size: 92, color: '#ff5a44', weight: 700 }], 2.4, 0.62, 260, 3.1, -9.96, 0, { bg: '#160404', borderColor: 'rgba(255,90,68,.6)' });
+  s9OnAirMesh.material.emissive = new THREE.Color(0xff2a1a);
+  s9OnAirMesh.material.emissiveMap = s9OnAirMesh.material.map;
+  s9OnAirMesh.material.emissiveIntensity = 0.15;
+  // panneaux et enseigne de la régie
+  s9sign([
+    { t: 'RADIO VALMONT — 87.6 MHz', size: 44, color: '#f0d9a8' },
+    { t: 'ÉMETTEUR A : 87.6', size: 40, color: '#9be2a8' },
+    { t: 'ÉMETTEUR B : ??,?', size: 40, color: '#e07a5a' },
+    { t: 'ÉMETTEUR C : 103.7', size: 40, color: '#9be2a8' },
+    { t: '« Pour B, écoutez la bande de Camille. »', size: 24, color: '#8d8880' }
+  ], 4.4, 1.9, 244.04, 2.1, 12.0, Math.PI / 2, { bg: '#0d0f10' });
+  s9sign([
+    { t: 'RADIO VALMONT', size: 56, color: '#f0d9a8' },
+    { t: 'STUDIO 9 — 87.6 MHz', size: 26, color: '#9a9586' }
+  ], 5.2, 1.1, 260, 3.7, 17.96, Math.PI, { bg: '#0d0f10' });
+  // lampes du plafond
+  for (const [lx, lz] of [[251, 11], [269, 11], [251, 1], [269, 1], [260, -5]]) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.22), s9LampMat);
+    box.position.set(lx, 4.5, lz); s9Group.add(box);
+    s9Halo(lx, 4.4, lz, 2.2, 0xffd9a4, 0.16);
+  }
+  // table de mixage
+  b9(4.6, 0.86, 1.2, 260, 0, 5.2, s9DeskMat);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 1.3), s9Dark);
+  top.position.set(260, 0.98, 5.05); top.rotation.x = -0.32; top.castShadow = true; s9Group.add(top);
+  for (let i = 0; i < 4; i++) {
+    const vu = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.04), i % 2 ? s8AmberMat : s8GreenMat);
+    vu.position.set(258.7 + i * 0.62, 1.02, 4.72); s9Group.add(vu);
+  }
+  for (let i = 0; i < 6; i++) {
+    const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 10), s9Steel);
+    kn.position.set(258.4 + i * 0.64, 1.0, 5.3); kn.rotation.x = -0.32; s9Group.add(kn);
+  }
+  b9(0.5, 0.48, 0.5, 260, 0, 6.5, s9Dark);
+  b9(0.5, 0.5, 0.08, 260, 0.48, 6.72, s9Dark, 0, false);
+  // étagère à bandes (mur est)
+  b9(0.5, 2.2, 4.2, 275.7, 0, 11.5, s8ShelfMat);
+  for (const rz of [10.2, 11.4, 12.6]) {
+    const rl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16), s9ReelMat);
+    rl.rotation.z = Math.PI / 2; rl.position.set(275.38, 1.35, rz); s9Group.add(rl);
+    const rt = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 16), s9ReelTape);
+    rt.rotation.z = Math.PI / 2; rt.position.set(275.37, 1.35, rz); s9Group.add(rt);
+  }
+  // caisses et cartons
+  modelCrate(s9Group, 246.6, 0, 9.6, 1.0, 0.2, matCrate);
+  addCollider(246.1, 9.1, 247.1, 10.1, 0, 1.05);
+  modelCardboard(s9Group, 247.0, 0, 8.6, 0.6, 0.45, 0.55, 0.3);
+  // consoles d'accord
+  for (let i = 0; i < 3; i++) {
+    const c = S9_CONSOLES[i];
+    const g = new THREE.Group();
+    g.position.set(c.x, 0, c.z); g.rotation.y = c.ry;
+    s9Group.add(g);
+    const add = (w, h, d, x, y, z, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); e.position.set(x, y + h / 2, z); e.castShadow = true; e.receiveShadow = true; g.add(e); return e; };
+    add(1.7, 0.84, 0.62, 0, 0, 0, s9DeskMat);
+    add(1.3, 0.62, 0.1, 0, 0.84, -0.2, s9Dark);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshBasicMaterial({ map: s9DialTex[i] }));
+    scr.position.set(0, 1.16, -0.14); g.add(scr);
+    for (const kx of [-0.55, 0.55]) {
+      const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), s9Steel);
+      kn.rotation.x = Math.PI / 2; kn.position.set(kx, 0.9, -0.14); g.add(kn);
+    }
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), s9LedMats[i]);
+    led.position.set(0.62, 1.46, -0.14); g.add(led);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0x7dffd2, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.scale.set(1.4, 1.0, 1); halo.position.set(0, 1.16, -0.05); g.add(halo);
+    s9col(c.x, c.z, 1.7, 0.62, c.ry, 0.9);
+    s9Consoles.push({ g, scr, halo });
+  }
+  // cabine : micro, tabouret, lampe rouge
+  const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.04, 16), s9Dark);
+  micBase.position.set(260, 0.02, -17.2); s9Group.add(micBase);
+  const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 8), s9Steel);
+  micPole.position.set(260, 0.79, -17.2); s9Group.add(micPole);
+  const micHead = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), s9Steel);
+  micHead.scale.set(1, 1.5, 1); micHead.position.set(260, 1.58, -17.2); s9Group.add(micHead);
+  b9(0.6, 0.5, 0.6, 265.0, 0, -18.6, s9Dark);
+  const cabLamp = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.12), s9CabLampMat);
+  cabLamp.position.set(260, 3.25, -16); s9Group.add(cabLamp);
+  s9Halo(260, 3.2, -16, 1.8, 0xff3a2a, 0.14);
+})();
+
+/* ---- entité de la cabine ---- */
+const s9Entity = (function () {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color: 0x040406, transparent: true, opacity: 0.95, depthWrite: false });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.4, 1.45, 10), m); body.position.y = 1.0; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), m); head.position.y = 1.9; head.scale.set(0.92, 1.18, 0.92); g.add(head);
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.5, 8), m); arm.position.set(s * 0.3, 1.02, 0.05); arm.rotation.z = s * 0.08; g.add(arm);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), new THREE.MeshBasicMaterial({ color: 0xd8d2c0 })); e.position.set(s * 0.075, 1.92, 0.18); g.add(e);
+  }
+  g.visible = false; g.position.set(251.5, 0, -9.45);
+  s9Group.add(g);
+  return g;
+})();
+
+/* ---- bandes magnétiques à ramasser ---- */
+function makeReel() {
+  const g = new THREE.Group();
+  const k = new Kit();
+  k.cyl(s9ReelMat, 0.16, 0.03, 0, 0.03, 0, 'y', 18);
+  k.cyl(s9ReelTape, 0.11, 0.036, 0, 0.03, 0, 'y', 18);
+  k.cyl(s9ReelMat, 0.035, 0.05, 0, 0.03, 0, 'y', 10);
+  g.add(k.build());
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0xffc46a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.set(1.0, 1.0, 1); halo.position.y = 0.12; g.add(halo);
+  g.userData.halo = halo;
+  return g;
+}
+const S9_REELS = [
+  { x: 246.4, z: 13.6, y: 0.05, text: "Bande 1 — 12 mars 1998. Bastien : « La station émet depuis le sous-sol. Trois fréquences, trois voix. Si tu accordes la mauvaise, elle t'écoute. »" },
+  { x: 261.6, z: 5.15, y: 1.02, text: "Bande 2 — Camille : « Je n'émets plus que sur 96.4. C'est le seul canal où je suis encore moi-même. »" },
+  { x: 252.6, z: -19.4, y: 0.05, text: "Bande 3 — 14 mars 1998, 02 h 14. La voix lit les noms : Bastien Morel. Camille Vasseur. Et le vôtre, à la fin. Le cycle ne s'arrête jamais : il change seulement de témoin." }
+];
+const s9Reels = S9_REELS.map((r, i) => {
+  const g = makeReel(); g.position.set(r.x, r.y + 0.06, r.z); g.rotation.y = i * 1.1; s9Group.add(g);
+  return { g, x: r.x, z: r.z, y: r.y, text: r.text, taken: false, idx: i };
+});
+let s9LastReel = -1;
+function replayLastReel() {
+  if (s9LastReel < 0) { toast('Aucune bande magnétique ramassée pour le moment.', 2000); return; }
+  radioSay('— ' + S9_REELS[s9LastReel].text + ' —', 10000);
+  toast('Lecture de la bande ' + (s9LastReel + 1) + '/' + S9_REELS.length + '…', 2000);
+}
+
+/* piles et notes du secteur 9 */
+addBatt(246.5, 0.35, 6.0, s9Group);
+addBatt(274.2, 0.35, -6.0, s9Group);
+addBatt(266.5, 0.35, -18.5, s9Group);
+notes.push(
+  { x: 265.5, z: 11.5, text: "Tableau de service — RADIO VALMONT : « ÉMETTEUR A : 87.6 MHz. ÉMETTEUR B : [effacé]. ÉMETTEUR C : 103.7 MHz. Pour B, écoutez la bande de Camille. »", done: false },
+  { x: 245.8, z: -6.5, text: "Consigne de la cabine : « Quand le voyant ON AIR s'allume, entrez, éteignez la lampe et ne bougez plus jusqu'à ce que la voix passe. Le moindre pas la fait revenir. »", done: false },
+  { x: 267.6, z: -19.2, text: "Journal de la station : « Le 14 mars 1998, la voix est entrée dans la cabine pendant l'émission. Le technicien n'a pas bougé. Il est toujours là. »", done: false }
+);
+
+/* ---- logique du secteur 9 ---- */
+function updateS9Hud() {
+  const row = document.getElementById('reelRow');
+  const cnt = document.getElementById('reelCount');
+  if (!row || !cnt) return;
+  const n = s9Reels.filter(r => r.taken).length;
+  cnt.textContent = n + '/' + s9Reels.length;
+  row.style.display = (chapter === 13 || n > 0) ? 'flex' : 'none';
+  s9HpSync();
+}
+function s9HpSync() {
+  const row = document.getElementById('hpRow'), bar = document.getElementById('hpBar'), wrap = document.getElementById('hpBarWrap');
+  if (!row || !bar) return;
+  row.style.display = (chapter === 13 && !s9Done) ? 'flex' : 'none';
+  bar.style.width = Math.max(0, Math.min(100, s9Hp)) + '%';
+  if (wrap) wrap.classList.toggle('low', s9Hp <= 40);
+}
+const dmgEl = document.getElementById('dmg');
+let dmgFlashT = 0;
+function dmgFlash(a = 0.85) {
+  if (!dmgEl) return;
+  dmgEl.style.opacity = String(a);
+  clearTimeout(dmgFlashT);
+  dmgFlashT = setTimeout(() => { dmgEl.style.opacity = '0'; }, 170);
+}
+function s9SetDoor(open) {
+  s9DoorTarget = open ? 1 : 0;
+  const i = colliders.indexOf(s9DoorCol);
+  if (open) { if (i >= 0) colliders.splice(i, 1); }
+  else if (i < 0) colliders.push(s9DoorCol);
+}
+function enterS9() {
+  if (chapter === 13) return;
+  s9PrevChapter = chapter;
+  s9PrevPos = { x: player.pos.x, z: player.pos.z, yaw: player.yaw };
+  s9PrevVis = { s7: s7Group.visible, s8: s8Group.visible, bunker: bunkerGroup.visible, quai: quaiGroup.visible };
+  const ot = document.getElementById('objTitle'), ol = document.getElementById('objLine');
+  s9PrevObj = { title: ot.textContent, line: ol.textContent, amber: ol.classList.contains('amber') };
+  chapter = 13; s9T = 0; s9Teleported = false; s9Time = 0; s9Entering = true;
+  s9PhoneUse = false; s9PhoneHold = 0;
+  s9Scenes.regie = false; s9Scenes.band3T = -1; s9Scenes.half = false; s9Scenes.torchWarn = false; s9Scenes.err = 0;
+  s9Hp = 100; s9AttackT = 0;
+  elUse.classList.remove('on');
+  if (stalker.on) { stalker.on = false; stalker.g.visible = false; }
+  if (fadeEl) fadeEl.style.opacity = '1';
+  sfxSlam(); whisper();
+  s9Obj('secteur 9', 'Accordez les trois fréquences de la régie', true);
+  updateS9Hud();
+  radioSay("… secteur neuf. radio valmont. personne n'a éteint la station.", 4800, 'e');
+  toast('Secteur 9 — Radio Valmont. La régie attend.', 3200);
+}
+function leaveS9() {
+  if (chapter !== 13) return;
+  s9Silence = false; s9EntityOn = false; s9Holding = -1; s9AttackT = 0;
+  if (s9Entity) s9Entity.visible = false;
+  s9Group.visible = false;
+  if (s9PrevVis) {
+    s7Group.visible = s9PrevVis.s7; s8Group.visible = s9PrevVis.s8;
+    bunkerGroup.visible = s9PrevVis.bunker; quaiGroup.visible = s9PrevVis.quai;
+  }
+  chapter = s9PrevChapter;
+  player.pos.set(s9PrevPos.x, 0, s9PrevPos.z); player.vel.set(0, 0, 0); player.yaw = s9PrevPos.yaw; player.pitch = 0;
+  camera.position.set(player.pos.x, player.eye, player.pos.z);
+  elUse.classList.remove('on');
+  const aux = document.getElementById('objAux'); if (aux) { aux.classList.remove('on'); aux.textContent = ''; }
+  if (s9PrevObj) {
+    document.getElementById('objTitle').textContent = s9PrevObj.title;
+    const ol = document.getElementById('objLine');
+    ol.textContent = s9PrevObj.line; ol.classList.toggle('amber', s9PrevObj.amber);
+  }
+  if (fadeEl) fadeEl.style.opacity = '0';
+  stalkerCool = 20;
+  s9Entering = false;
+  updateS9Hud();
+  if (s9Done && !s9Farewell) {
+    s9Farewell = true;
+    setTimeout(() => { if (running && chapter !== 13) ghostLine('… à la prochaine émission.', 1500); }, 1400);
+  }
+}
+function s9OpenCabine() {
+  if (s9OnAir) return;
+  s9OnAir = true;
+  s9SetDoor(true);
+  s9Obj('secteur 9', "Entrez dans la cabine — ne bougez plus, lampe éteinte", true);
+  sfxPower(); sfxGate(); shake = Math.max(shake, 0.5);
+  radioSay("… les trois voix sont en phase. la cabine est ouverte. entre, et ne fais plus un bruit.", 5200, 'e');
+  toast("ON AIR. La cabine s'ouvre. Éteignez la lampe et ne bougez plus.", 3800);
+}
+function s9StartSilence() {
+  s9Silence = true; s9SilenceLeft = S9_SILENCE; s9AttackT = 0;
+  s9SilenceAnchor.x = player.pos.x; s9SilenceAnchor.z = player.pos.z;
+  s9SetDoor(false);
+  s9EntityOn = true;
+  s9Entity.position.set(251.5, 0, -9.45); s9Entity.visible = true;
+  s9HpSync();
+  s9Obj('cabine', 'Ne bougez plus. Éteignez la lampe (F).', true);
+  sfxSlam(); whisper(); shake = Math.max(shake, 0.5);
+  radioSay("… il arrive. ne bouge pas. ne respire pas. éteins ta lampe.", 5200, 'e');
+  toast('La porte se referme. Restez immobile et éteignez la lampe.', 3400);
+}
+function s9SilenceWin() {
+  if (!s9Silence) return;
+  s9Silence = false;   s9Done = true; s9EntityOn = false;
+  if (s9Entity) s9Entity.visible = false;
+  s9SetDoor(true);
+  s9HpSync();
+  const aux = document.getElementById('objAux'); if (aux) { aux.classList.remove('on'); aux.textContent = ''; }
+  s9Obj('secteur 9', 'La voix est passée. La cabine se rouvre.', false);
+  sfxAccept(); sfxPower(); tone(660, 0.2, 0.05, 'triangle', 990);
+  radioSay("… il est passé. tu as tenu. la station se tait, pour la première fois depuis 1998.", 5600, 'c');
+  toast('La voix est passée. Vous avez tenu.', 3200);
+  setTimeout(() => { if (chapter === 13 && s9Done && !s9WinShown) s9ShowWin(); }, 1600);
+}
+function s9Die() {
+  s9Silence = false; s9EntityOn = false; s9AttackT = 0;
+  if (s9Entity) s9Entity.visible = false;
+  s9SetDoor(true);
+  s9Hp = 100;
+  const aux = document.getElementById('objAux'); if (aux) { aux.classList.remove('on'); aux.textContent = ''; }
+  player.pos.set(S9_CX, 0, -8.2); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
+  camera.position.set(player.pos.x, player.eye, player.pos.z);
+  s9HpSync();
+  s9Obj('secteur 9', "Entrez dans la cabine — ne bougez plus, lampe éteinte", true);
+  radioSay("… tu n'as pas tenu. la cabine attend encore. entre, et ne fais plus un bruit.", 5200, 'e');
+  toast('Le bonhomme en noir vous a pris. Vous revivez devant la cabine.', 3600);
+  sfxStatic(); whisper();
+}
+function s9ShowWin() {
+  if (s9WinShown) return;
+  s9WinShown = true;
+  running = false;
+  elUse.classList.remove('on');
+  const aux = document.getElementById('objAux'); if (aux) { aux.classList.remove('on'); aux.textContent = ''; }
+  const n = s9Reels.filter(r => r.taken).length;
+  document.getElementById('s9winTime').textContent = fmt(s9Time);
+  document.getElementById('s9winReels').textContent = n + '/' + s9Reels.length;
+  const lede = document.getElementById('s9winLede');
+  if (lede) lede.textContent = n >= s9Reels.length
+    ? "La voix est passée sans vous voir. Vous avez écouté les trois bandes : Bastien, Camille, et la liste des noms. La station se tait. Sur la dernière bande, une phrase que vous n'aviez pas entendue : « Le prochain témoin saura où raccrocher. » Le téléphone rose du hall ne sonne plus."
+    : "La voix est passée sans vous voir. La station se tait, pour la première fois depuis 1998. Il reste des bandes dans le studio : elles disent qui parlait sur les ondes. Le téléphone rose du hall ne sonne plus.";
+  document.getElementById('s9win').classList.remove('hidden');
+  elHud.classList.remove('on'); elCross.classList.remove('on');
+  musicPause(true);
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+/* scènes paranormales du secteur 9 */
+function updateS9Scares(dt) {
+  const x = player.pos.x, z = player.pos.z;
+  // 1) en avançant dans la régie : une silhouette attend derrière la vitre de la cabine
+  if (!s9Scenes.regie && !s9OnAir && !s9Silence && !s9Done && z < 7.2 && z > -10) {
+    s9Scenes.regie = true;
+    figure(255.2, -13.4, 3.2);
+    bang();
+    torchFlicker = Math.max(torchFlicker, 1.2);
+    radioSay("… il y a quelqu'un derrière la vitre. il n'y a jamais eu personne.", 4400, 'e');
+  }
+  // 2) bande 3 : la voix lit les noms, puis se tourne vers vous
+  if (s9Scenes.band3T > 0) {
+    s9Scenes.band3T -= dt;
+    if (s9Scenes.band3T <= 0) {
+      // apparition devant vous, mais toujours à l'intérieur de la cabine (jamais derrière un mur)
+      const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+      const bx = Math.max(252.3, Math.min(267.7, x + fx * 5.2));
+      const bz = Math.max(-21.2, Math.min(-11.6, z + fz * 5.2));
+      figure(bx, bz, 3.0);
+      ghostLine('… et le vôtre, à la fin.', 1600);
+      bang(); shake = Math.max(shake, 1.0);
+    }
+  }
+  // 3) cabine : la voix réagit à la lampe et se rapproche à mi-parcours
+  if (s9Silence) {
+    if (torchOn && !s9Scenes.torchWarn) {
+      s9Scenes.torchWarn = true;
+      ghostLine('éteins-la', 1200);
+      bang();
+    }
+    if (!s9Scenes.half && !torchOn && s9SilenceLeft <= S9_SILENCE * 0.5) {
+      s9Scenes.half = true;
+      ghostLine('ne bouge pas', 1200);
+      creak();
+      torchFlicker = Math.max(torchFlicker, 0.9);
+    }
+  }
+}
+function updateS9Ambience(dt) {
+  s9DoorT += (s9DoorTarget - s9DoorT) * Math.min(1, dt * 2.4);
+  if (s9Door) {
+    const k = s9DoorT * s9DoorT * (3 - 2 * s9DoorT);
+    s9Door.position.y = 1.2 + k * 2.46;
+  }
+  s9OnAirMat.emissiveIntensity = s9OnAir ? 1.3 + Math.sin(elapsed * 5.2) * 0.4 : 0.1 + Math.sin(elapsed * 1.7) * 0.04;
+  s9CabLampMat.emissiveIntensity = s9Silence ? 0.5 + Math.abs(Math.sin(elapsed * 3.1)) * 1.4 : 0.25;
+  for (let i = 0; i < s9LampMats.length; i++) {
+    s9LampMats[i].emissiveIntensity = 0.42 + Math.sin(elapsed * 2.3 + i) * 0.1 + (Math.random() < 0.012 ? -0.3 : 0);
+  }
+  for (let i = 0; i < 3; i++) {
+    if (s9Err[i] > 0) s9Err[i] = Math.max(0, s9Err[i] - dt);
+    const m = s9LedMats[i];
+    if (s9Locked[i]) { m.emissive.setHex(0x39ff8e); m.emissiveIntensity = 1.6 + Math.sin(elapsed * 3 + i) * 0.3; }
+    else if (s9Err[i] > 0) { m.emissive.setHex(0xff2a1a); m.emissiveIntensity = 0.6 + Math.abs(Math.sin(elapsed * 18)) * 1.6; }
+    else { m.emissive.setHex(0xffb43c); m.emissiveIntensity = 0.5 + Math.sin(elapsed * 2 + i) * 0.15; }
+    const h = s9Consoles[i] && s9Consoles[i].halo.material;
+    if (h) {
+      h.color.setHex(s9Locked[i] ? 0x6dffab : s9Err[i] > 0 ? 0xff5a3c : 0x7dffd2);
+      h.opacity = s9Locked[i] ? 0.3 : 0.16 + Math.sin(elapsed * 2.4 + i) * 0.05;
+    }
+  }
+  if (s9AttackT > 0) {
+    s9AttackT -= dt;
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    const k = Math.max(0, s9AttackT / 0.85);
+    const nx = player.pos.x + fx * 0.95, nz = player.pos.z + fz * 0.95;
+    s9Entity.position.x += (nx - s9Entity.position.x) * Math.min(1, dt * 14);
+    s9Entity.position.z += (nz - s9Entity.position.z) * Math.min(1, dt * 14);
+    s9Entity.rotation.y = Math.atan2(player.pos.x - s9Entity.position.x, player.pos.z - s9Entity.position.z);
+    const sc = 1.12 + (1 - k) * 0.22;
+    s9Entity.scale.set(sc, sc, 1);
+    s9Entity.visible = true;
+  } else if (s9EntityOn && s9Entity) {
+    const k = 1 - Math.max(0, s9SilenceLeft) / S9_SILENCE;
+    const tx = 251.5 + k * 17.0;
+    if (!torchOn) s9Entity.position.x += (tx - s9Entity.position.x) * Math.min(1, dt * 2.2);
+    s9Entity.position.z += (-9.45 - s9Entity.position.z) * Math.min(1, dt * 2.2);
+    s9Entity.position.y = Math.sin(elapsed * 2.2) * 0.03;
+    s9Entity.rotation.y = Math.PI + Math.sin(elapsed * 0.8) * 0.3;
+    s9Entity.scale.set(1 + (Math.random() - 0.5) * 0.05, 1 + (Math.random() - 0.5) * 0.06, 1);
+  }
+}
+/* ---- sonnerie du téléphone rose : grelot mécanique à deux timbres ---- */
+function phoneBellRing() {
+  if (!actx || muted) return;
+  const t = actx.currentTime;
+  for (const [f, v] of [[1175, 0.09], [1568, 0.055], [2350, 0.03]]) {
+    const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+    g.gain.setValueAtTime(v, t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    // le marteau frappe vite : hachage à 22 Hz
+    const am = actx.createGain(); am.gain.value = 0.55;
+    const lfo = actx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 22;
+    const lg = actx.createGain(); lg.gain.value = 0.45;
+    lfo.connect(lg); lg.connect(am.gain);
+    o.connect(g); g.connect(am); am.connect(sfxBus);
+    if (reverb) { const w = actx.createGain(); w.gain.value = 0.25; am.connect(w); w.connect(reverb); }
+    o.start(t); lfo.start(t); o.stop(t + 0.34); lfo.stop(t + 0.34);
+  }
+}
+function updateS9Phone(dt) {
+  s9PhoneNext -= dt;
+  if (s9PhoneRing > 0) {
+    s9PhoneRing -= dt;
+    const pulse = 0.5 + 0.5 * Math.abs(Math.sin(elapsed * 14));
+    s9PhoneHalo.material.opacity = 0.22 + pulse * 0.5;
+    s9PhoneHalo.scale.set(0.9 + pulse * 0.5, 0.9 + pulse * 0.5, 1);
+    s9PhoneBellT -= dt;
+    if (s9PhoneBellT <= 0) { s9PhoneBellT = 0.34; phoneBellRing(); }
+    if (!s9PhoneHint && Math.hypot(player.pos.x - S9_PHONE.x, player.pos.z - S9_PHONE.z) < 8) {
+      s9PhoneHint = true;
+      toast('Un téléphone rose sonne près de la sortie. Maintenez E pour décrocher.', 3400);
+    }
+  } else {
+          s9PhoneHalo.material.opacity += (0.07 - s9PhoneHalo.material.opacity) * Math.min(1, dt * 3);
+    if (s9PhoneNext <= 0) {
+      s9PhoneNext = 16 + Math.random() * 12; s9PhoneRing = 4.2; s9PhoneHint = false; s9PhoneBellT = 0;
+      // hall : la lampe grésille et une voix souffle « décroche »
+      if (running && !s9Done && chapter !== 13 && Math.abs(player.pos.x) < W / 2 && Math.abs(player.pos.z) < W / 2) {
+        torchFlicker = Math.max(torchFlicker, 0.8);
+        if (Math.hypot(player.pos.x - S9_PHONE.x, player.pos.z - S9_PHONE.z) < 12) ghostLine('décroche', 1300);
+      }
+    }
+  }
+  if (!running || won) return;
+  const d = Math.hypot(player.pos.x - S9_PHONE.x, player.pos.z - S9_PHONE.z);
+  if (d < 1.9) {
+    elUse.classList.add('on');
+    if (s9PhoneRing <= 0) {
+      // on ne peut décrocher que pendant que le téléphone sonne
+      elUseLbl.textContent = 'Le téléphone rose ne sonne pas — attendez qu’il sonne';
+      elUseBar.style.width = '0%';
+      s9PhoneHold = Math.max(0, s9PhoneHold - dt * 2);
+    } else {
+    s9PhoneUse = true;
+    elUseLbl.textContent = 'Maintenir E — décrocher le téléphone rose';
+    s9PhoneHold = keys.KeyE ? Math.min(1.2, s9PhoneHold + dt) : Math.max(0, s9PhoneHold - dt * 1.5);
+    elUseBar.style.width = (Math.max(0, s9PhoneHold) / 1.2 * 100).toFixed(1) + '%';
+    if (s9PhoneHold >= 1.2) {
+      s9PhoneHold = -8;   // il faut relâcher E avant de pouvoir raccrocher (pas de relance en boucle)
+      if (s9Done) {
+        sfxClick(); radioSay("… la station a retrouvé le silence. raccrochez.", 4200, 'c');
+        toast('La voix ne répond plus. Le téléphone se tait.', 2800);
+      } else if (!rLift.unlocked) {
+        // le combiné commande l'ouverture de la cabine de service, dans le mur juste derrière
+        rLift.unlocked = true; rLift.doorTarget = 1;
+        sfxClick(); sfxPower(); tone(58, 0.8, 0.18, 'sawtooth', 44); creak(); bang();
+        torchFlicker = Math.max(torchFlicker, 0.7);
+        radioSay("… c'est ici, studio neuf. radio valmont. descendez par la cabine de service, dans le mur derrière le téléphone.", 6400, 'e');
+        toast('La cabine de service bourdonne et ses portes coulissent. Entrez, puis maintenez E pour descendre.', 5200);
+      } else {
+        sfxClick();
+        radioSay("… descendez. la cabine attend. studio neuf.", 3800, 'c');
+        toast('La cabine de service est ouverte, dans le mur derrière le téléphone.', 3000);
+      }
+    }
+    }
+  } else {
+    s9PhoneHold = Math.max(0, s9PhoneHold - dt * 2);
+    if (s9PhoneUse) { s9PhoneUse = false; elUse.classList.remove('on'); }
+  }
+}
+function updateS9(dt) {
+  if (chapter !== 13) { updateS9Phone(dt); return; }
+  s9T += dt;
+  if (!s9Teleported) {
+    if (s9T > 0.3 && fadeEl) fadeEl.style.opacity = '1';
+    if (s9T > 1.4) {
+      s9Teleported = true; s9Entering = false;
+      player.pos.set(S9_CX, 0, 14.6); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
+      s9Group.visible = true; s7Group.visible = false; s8Group.visible = false; bunkerGroup.visible = false; quaiGroup.visible = false;
+      camera.position.set(player.pos.x, player.eye, player.pos.z);
+      if (fadeEl) fadeEl.style.opacity = '0';
+      sfxClang(); whisper();
+    }
+    return;
+  }
+  s9Time += dt;
+  updateS9Ambience(dt);
+  updateS9Scares(dt);
+
+  const x = player.pos.x, z = player.pos.z;
+  const eNow = !!keys.KeyE;
+  elUse.classList.remove('on');
+
+  for (const r of s9Reels) {
+    if (r.taken) continue;
+    r.g.rotation.y += dt * 1.2;
+    r.g.position.y = r.y + 0.06 + Math.sin(elapsed * 1.8 + r.idx) * 0.05;
+    if (r.g.userData.halo) r.g.userData.halo.material.opacity = 0.5 + 0.22 * Math.sin(elapsed * 3 + r.idx);
+    if (Math.hypot(x - r.x, z - r.z) < 1.9) {
+      r.taken = true; r.g.visible = false; s9LastReel = r.idx;
+      sfxFuse(); tone(420, 0.09, 0.06, 'square', 300); tone(640, 0.12, 0.05, 'square', 480);
+      toast('Bande ' + (r.idx + 1) + '/' + s9Reels.length + ' récupérée. Lecture…', 2600);
+      radioSay('— ' + r.text + ' —', 10000);
+      if (r.idx === 2) s9Scenes.band3T = 4.2;
+      updateS9Hud();
+    }
+  }
+
+  if (s9Done) return;
+
+  if (s9Silence) {
+    const aux = document.getElementById('objAux');
+    const moved = Math.hypot(x - s9SilenceAnchor.x, z - s9SilenceAnchor.z);
+    if (moved > 0.45) {
+      s9SilenceAnchor.x = x; s9SilenceAnchor.z = z;
+      s9SilenceLeft = S9_SILENCE; s9Heard++;
+      // le bonhomme en noir jaillit et frappe : dégâts
+      s9Hp = Math.max(0, s9Hp - 35);
+      s9AttackT = 0.85;
+      s9HpSync();
+      dmgFlash(s9Hp <= 0 ? 1 : 0.8);
+      worldGlitch(0.45); shake = Math.max(shake, 1.3); torchFlicker = Math.max(torchFlicker, 1.2);
+      bang(); sfxSlam(); handScreech();
+      if (s9Hp <= 0) { s9Die(); return; }
+      toast('Le bonhomme en noir vous frappe. Vie : ' + Math.round(s9Hp) + '/100.', 2400);
+    }
+    if (torchOn) {
+      if (aux) { aux.classList.add('on'); aux.textContent = 'LAMPE ALLUMÉE — éteignez-la (F)'; }
+      if (Math.random() < dt * 0.7) whisper();
+    } else {
+      s9SilenceLeft -= dt;
+      if (aux) { aux.classList.add('on'); aux.textContent = 'SILENCE — ' + Math.max(0, s9SilenceLeft).toFixed(1).replace('.', ',') + ' s'; }
+    }
+    if (s9SilenceLeft <= 0) s9SilenceWin();
+    return;
+  }
+
+  if (!s9OnAir) {
+    let near = -1;
+    for (let i = 0; i < 3; i++) {
+      if (s9Locked[i]) continue;
+      const c = S9_CONSOLES[i];
+      if (Math.hypot(x - c.x, z - c.z) < 2.2) { near = i; break; }
+    }
+    if (s9Holding >= 0 && s9Holding !== near) {
+      s9Freq[s9Holding] = S9_BAND_MIN; s9DrawDial(s9Holding); s9Holding = -1;
+    }
+    if (near >= 0) {
+      const c = S9_CONSOLES[near];
+      elUse.classList.add('on');
+      if (s9Holding === near) {
+        elUseLbl.textContent = 'Fréquence ' + fmtFreq(s9Freq[near]) + ' MHz — relâchez pour verrouiller';
+        elUseBar.style.width = ((s9Freq[near] - S9_BAND_MIN) / (S9_BAND_MAX - S9_BAND_MIN) * 100).toFixed(1) + '%';
+        if (eNow) {
+          s9Freq[near] += dt * S9_SCAN;
+          if (s9Freq[near] > S9_BAND_MAX) s9Freq[near] = S9_BAND_MIN;
+          s9DrawDial(near);
+        } else {
+          s9Holding = -1;
+          if (Math.abs(s9Freq[near] - c.target) <= S9_TOL) {
+            s9Locked[near] = true; s9Freq[near] = c.target; s9DrawDial(near);
+            sfxAccept(); tone(880, 0.1, 0.06, 'triangle', 1320);
+            const n = s9Locked.filter(Boolean).length;
+            toast('Émetteur ' + c.id + ' accordé sur ' + fmtFreq(c.target) + ' MHz (' + n + '/3).', 2800);
+            s9Obj('secteur 9', n < 3 ? 'Accordez les trois fréquences de la régie (' + n + '/3)' : "La cabine s'ouvre", n < 3);
+            if (n >= 3) s9OpenCabine();
+          } else {
+            s9Err[near] = 0.9; sfxDeny(); tone(140, 0.2, 0.06, 'square', 90);
+            s9Scenes.err++;
+            torchFlicker = Math.max(torchFlicker, 0.8);
+            ghostLine(['mauvaise voix', 'pas celle-là', "elle t'écoute"][Math.min(2, s9Scenes.err - 1)], 1000);
+            if (s9Scenes.err === 2) {
+              const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+              figure(Math.max(245.6, Math.min(274.4, x + fx * 6)), Math.max(-8.8, Math.min(16.8, z + fz * 6)), 2.8);
+              bang();
+            }
+            toast("Mauvais réglage. L'aiguille retombe.", 2200);
+            s9Freq[near] = S9_BAND_MIN; s9DrawDial(near);
+          }
+        }
+      } else {
+        elUseLbl.textContent = "Maintenir E — accorder l'émetteur " + c.id;
+        elUseBar.style.width = '0%';
+        if (eNow) { s9Holding = near; s9Freq[near] = S9_BAND_MIN; s9DrawDial(near); }
+      }
+    } else {
+      s9Holding = -1;
+    }
+  } else if (!s9Silence && !s9Done) {
+    if (z < -11.4 && Math.abs(x - S9_CX) < 3.3) s9StartSilence();
+  }
+}
+
+document.getElementById('s9back').addEventListener('click', () => {
+  document.getElementById('s9win').classList.add('hidden');
+  running = true;
+  elHud.classList.add('on'); elCross.classList.add('on');
+  musicPause(false);
+  try { const p = renderer.domElement.requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* souris libre */ }
+  if (actx && actx.state === 'suspended') actx.resume();
+  // on remonte par la cabine de service, pas par une téléportation
+  player.pos.set(RLIFT_S.x, 0, RLIFT_S.z + 1.3); player.vel.set(0, 0, 0); player.yaw = 0; player.pitch = 0;
+  camera.position.set(player.pos.x, player.eye, player.pos.z);
+  updateS9Hud();
+  if (rLift.doorTarget > 0.5) startS9LiftRide('up');
+  else leaveS9();
+});
+for (let i = 0; i < 3; i++) s9DrawDial(i);
 
 /* ================================================================== *
  *  Chapitre 2 : génératrice, alarme, gyrophares
@@ -6432,7 +7563,7 @@ function audioInit() {
   if (actx) return;
   try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
-    masterBus = actx.createGain(); masterBus.gain.value = 0.9; masterBus.connect(actx.destination);
+    masterBus = actx.createGain(); masterBus.gain.value = muted ? 0 : 0.9; masterBus.connect(actx.destination);
     reverb = actx.createGain();
     const d1 = actx.createDelay(0.6); d1.delayTime.value = 0.093;
     const d2 = actx.createDelay(0.6); d2.delayTime.value = 0.211;
@@ -7450,7 +8581,7 @@ function updateFear(dt) {
     musicSetTension(1);
   }
   // la présence qui suit
-  if (chapter >= 6) {
+  if (chapter >= 6 && chapter !== 13) {
     stalkerCool -= dt;
     if (!stalker.on && stalkerCool <= 0) {
       stalkerSpawn();
@@ -7512,7 +8643,7 @@ function updateFear(dt) {
     scareFlags.hand8 = 1;
     grabScare();
   }
-  if (chapter >= 6 && Math.random() < dt * 0.004) grabScare();
+  if (chapter >= 6 && chapter <= 12 && Math.random() < dt * 0.004) grabScare();
   radioTick(dt);
   ghostTick(dt);
   panicTick(dt);
@@ -7533,6 +8664,13 @@ const elUseBar = document.getElementById('useBar');
 
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.code === 'Escape') {
+    if (!elSettings.classList.contains('hidden')) { closeSettings(); return; }
+    if (!elMenu.classList.contains('hidden')) return;
+    if (!elStart.classList.contains('hidden')) { showScreen('menu'); return; }
+    if (running) { pauseGame(); return; }
+    if (!elPause.classList.contains('hidden')) { resume(); return; }
+  }
   keys[e.code] = true;
   if (running && chapter === 4 && keypadNear && /^(Digit|Numpad)\d$/.test(e.code)) {
     keypadEnter(e.code.slice(-1));
@@ -7543,6 +8681,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyF' && running) toggleTorch();
   if (e.code === 'KeyV' && running) toggleView();
   if (e.code === 'KeyG' && running) dropGlow();
+  if (e.code === 'KeyK' && running) cycleQuality();
+  if (e.code === 'KeyL' && running) replayLastReel();
   if (e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -7566,6 +8706,20 @@ document.addEventListener('pointerlockchange', () => {
 elStart.querySelector('#enter').addEventListener('click', enter);
 document.getElementById('resume').addEventListener('click', resume);
 document.getElementById('again').addEventListener('click', () => location.reload());
+document.getElementById('menuPlay').addEventListener('click', () => {
+  if (started) { location.href = location.pathname + '?new=' + Date.now(); return; }
+  showScreen('start');
+});
+document.getElementById('startBack').addEventListener('click', () => showScreen('menu'));
+document.getElementById('menuResume').addEventListener('click', resume);
+document.getElementById('menuContinue').addEventListener('click', () => loadGame('menu'));
+document.getElementById('menuSave').addEventListener('click', () => doSave('menu'));
+document.getElementById('menuSettings').addEventListener('click', () => openSettings('menu'));
+document.getElementById('pauseSave').addEventListener('click', () => doSave('pause'));
+document.getElementById('pauseLoad').addEventListener('click', () => loadGame('pause'));
+document.getElementById('pauseSettings').addEventListener('click', () => openSettings('pause'));
+document.getElementById('pauseMenu').addEventListener('click', () => showScreen('menu'));
+document.getElementById('setClose').addEventListener('click', closeSettings);
 
 /* ================================================================== *
  *  Plein écran sur téléphone : masque la barre de Chrome
@@ -7575,6 +8729,8 @@ function fsActive() { return !!(document.fullscreenElement || document.webkitFul
 function fsSync() {
   document.body.classList.toggle('fs', fsActive());
   if (fsEl) fsEl.textContent = fsActive() ? '⛶ quitter' : '⛶ plein écran';
+  const sf = document.getElementById('setFs');
+  if (sf) sf.textContent = fsActive() ? 'Quitter' : 'Activer';
 }
 async function goFullscreen() {
   const el = document.documentElement;
@@ -7609,7 +8765,7 @@ function enter() {
   // l'appel de Bastien démarre ici : la voix a le droit de parler (geste du joueur)
   if (!scareFlags.call) { scareFlags.call = 1; bastienAttack(); }
   player.pitch = 0;
-  elStart.classList.add('hidden');
+  showScreen(null);
   elHud.classList.add('on');
   elCross.classList.add('on');
   updateCross();
@@ -7625,14 +8781,295 @@ function pauseGame() {
   running = false;
   musicPause(true);
   elUse.classList.remove('on');
-  elPause.classList.remove('hidden');
+  const pi = document.getElementById('pauseInfo'); if (pi) pi.textContent = '';
+  syncMenu();
+  showScreen('pause');
 }
 function resume() {
-  elPause.classList.add('hidden');
+  showScreen(null);
   running = true;
+  audioInit();
+  if (actx && actx.state === 'suspended') actx.resume();
+  assetSndPlay('ambiance', { loop: true, volume: 0.5 });
+  if (genOn) genHumStart();
   musicPause(false);
   renderer.domElement.requestPointerLock?.();
-  if (actx && actx.state === 'suspended') actx.resume();
+}
+
+/* ================================================================== *
+ *  Menu principal, pause, paramètres et sauvegarde
+ * ================================================================== */
+const SAVE_KEY = 'secteur7_save_v1';
+const elMenu = document.getElementById('menu');
+const elSettings = document.getElementById('settings');
+let settingsBack = 'menu';
+
+function chapterLabel(ch) {
+  if (ch === undefined) ch = chapter;
+  if (ch <= 1) return 'Entrepôt 12';
+  if (ch === 2) return 'Génératrice';
+  if (ch <= 5) return 'Couloir de service';
+  if (ch === 6) return 'Monte-charge';
+  if (ch === 7) return 'Quai de chargement';
+  if (ch === 8) return 'Tunnel';
+  if (ch === 9) return 'Secteur 7';
+  if (ch === 10) return 'Chaufferie';
+  if (ch === 11) return 'Archives';
+  if (ch === 12) return 'Salle de contrôle';
+  return 'Secteur 9';
+}
+function loadSaveData() {
+  try {
+    const j = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    return j && j.v === 1 && Number.isFinite(+j.ch) ? j : null;
+  } catch (e) { return null; }
+}
+function showScreen(id) {
+  for (const s of ['menu', 'start', 'pause', 'settings']) {
+    const e = document.getElementById(s);
+    if (e) e.classList.toggle('hidden', s !== id);
+  }
+  if (id === 'menu') syncMenu();
+  if (id === 'settings') syncSettingsUI();
+}
+function openSettings(back) { settingsBack = back; showScreen('settings'); syncSettingsUI(); }
+function closeSettings() { showScreen(settingsBack === 'pause' ? 'pause' : 'menu'); }
+function syncMenu() {
+  const sv = loadSaveData();
+  const mr = document.getElementById('menuResume'), mc = document.getElementById('menuContinue'), ms = document.getElementById('menuSave');
+  if (mr) mr.classList.toggle('hidden', !(started && !won));
+  if (mc) { mc.disabled = !sv; mc.textContent = sv ? 'Continuer — ' + chapterLabel(sv.ch) + ' · ' + fmt(sv.elapsed) : 'Continuer (aucune sauvegarde)'; }
+  if (ms) ms.disabled = !(started && !won);
+  const mi = document.getElementById('menuInfo');
+  if (mi) mi.textContent = (sv ? 'Sauvegarde : ' + chapterLabel(sv.ch) + ' · ' + fmt(sv.elapsed) : 'Aucune sauvegarde enregistrée.')
+    + (started && !won ? ' — partie en cours : ' + chapterLabel() + ' · ' + fmt(elapsed) : '');
+  const ps = document.getElementById('pauseSave'), pl = document.getElementById('pauseLoad');
+  if (ps) ps.disabled = !(started && !won);
+  if (pl) pl.disabled = !sv;
+}
+function buildSave() {
+  const ot = document.getElementById('objTitle'), ol = document.getElementById('objLine'), aux = document.getElementById('objAux');
+  return {
+    v: 1, date: Date.now(), elapsed: +elapsed.toFixed(1),
+    ch: chapter, x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
+    yaw: +player.yaw.toFixed(3), pitch: +player.pitch.toFixed(3),
+    torchOn: !!torchOn, torchBat: +torchBat.toFixed(1), thirdPerson: !!thirdPerson, stamina: +stamina.toFixed(2), glow: glowSticks,
+    fuses: fusesFound, genOn: !!genOn, powerCut: !!powerCut, genProgress: +genProgress.toFixed(2), gateUnlocked: !!gateUnlocked,
+    quaiPower: !!quaiPower, quaiKey: !!quaiKey, craneDone: !!craneDone, crankTaken: !!crankTaken, hatchOpen: !!hatchOpen,
+    s7RadioTaken: !!s7RadioTaken, s7ExitOpen: !!s7ExitOpen, s7ExitT: +s7ExitT.toFixed(2), s7Chase: !!s7Chase,
+    s8V1: !!s8V1Done, s8V2: !!s8V2Done, s8PressOpen: !!s8PressOpen, s8SasUnlocked: !!s8SasUnlocked,
+    s8Purge: !!s8Purge, s8PurgeLeft: +s8PurgeLeft.toFixed(1), s8Chase: !!s8Chase,
+    lift: { unlocked: !!rLift.unlocked, door: +rLift.door.toFixed(2), doorTarget: rLift.doorTarget > 0.5 ? 1 : 0 },
+    s9PrevChapter, s9PrevPos: { x: s9PrevPos.x, z: s9PrevPos.z, yaw: s9PrevPos.yaw },
+    s9PrevObj: s9PrevObj ? { title: s9PrevObj.title, line: s9PrevObj.line, amber: !!s9PrevObj.amber } : null,
+    s9PrevVis: s9PrevVis ? { s7: !!s9PrevVis.s7, s8: !!s9PrevVis.s8, bunker: !!s9PrevVis.bunker, quai: !!s9PrevVis.quai } : null,
+    s9: {
+      visited: !!s9Visited, intro: !!s9IntroShown, locked: s9Locked.slice(), freq: s9Freq.map(v => +v.toFixed(2)),
+      onAir: !!s9OnAir, doorTarget: s9DoorTarget > 0.5 ? 1 : 0, silence: !!s9Silence, silenceLeft: +s9SilenceLeft.toFixed(1),
+      heard: s9Heard, done: !!s9Done, time: +s9Time.toFixed(1), lastReel: s9LastReel, farewell: !!s9Farewell, hp: +s9Hp.toFixed(0),
+      reels: s9Reels.map(r => !!r.taken)
+    },
+    items: { fuses: fuses.map(f => !!f.taken), notes: notes.map(n => !!n.done), batts: batts.map(b => !!b.taken), cassettes: cassettes.map(c => !!c.taken), glows: glowPickups.map(p => !!p.taken) },
+    scare: Object.assign({}, scareFlags),
+    obj: { title: ot.textContent, line: ol.textContent, amber: ol.classList.contains('amber'), aux: aux ? aux.textContent : '', auxOn: aux ? aux.classList.contains('on') : false }
+  };
+}
+function saveGame() {
+  if (!started || won) return { ok: false, msg: 'Aucune partie en cours à sauvegarder.' };
+  if (chapter === 6 || rLift.phase !== 'idle' || s8LiftOpen || (chapter === 8 && !tunnelTeleported) || (chapter === 9 && !s7Teleported) || (chapter === 10 && !s8Teleported) || (chapter === 13 && !s9Teleported)) {
+    return { ok: false, msg: 'Sauvegarde impossible en pleine transition. Réessayez dans un instant.' };
+  }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(buildSave())); }
+  catch (e) { return { ok: false, msg: 'Sauvegarde impossible : la mémoire du navigateur est indisponible.' }; }
+  syncMenu();
+  return { ok: true, msg: 'Partie sauvegardée : ' + chapterLabel() + ' — ' + fmt(elapsed) + '.' };
+}
+function doSave(where) {
+  const r = saveGame();
+  const el = document.getElementById(where === 'pause' ? 'pauseInfo' : 'menuInfo');
+  if (el) el.textContent = r.msg;
+}
+function loadGame(where) {
+  if (!loadSaveData()) {
+    const el = document.getElementById(where === 'pause' ? 'pauseInfo' : 'menuInfo');
+    if (el) el.textContent = 'Aucune sauvegarde à charger.';
+    return;
+  }
+  location.href = location.pathname + '?load=' + Date.now();
+}
+function applySave(s) {
+  if (!s || s.v !== 1) return false;
+  const rmCol = c => { if (!c) return; const i = colliders.indexOf(c); if (i >= 0) colliders.splice(i, 1); };
+  s7Group.visible = false; s8Group.visible = false; bunkerGroup.visible = false; quaiGroup.visible = false; s9Group.visible = false;
+  chapter = Math.max(1, Math.min(13, s.ch | 0));
+  if (chapter === 7) quaiGroup.visible = true;
+  else if (chapter === 8) bunkerGroup.visible = true;
+  else if (chapter === 9) s7Group.visible = true;
+  else if (chapter >= 10 && chapter <= 12) s8Group.visible = true;
+  else if (chapter === 13) s9Group.visible = true;
+  // ---- objets ramassés
+  fusesFound = s.fuses | 0;
+  const fc = document.getElementById('fuseCount'); if (fc) fc.textContent = fusesFound;
+  panelSet(fusesFound);
+  for (let i = 0; i < fuses.length; i++) if (s.items.fuses[i]) { fuses[i].taken = true; fuses[i].grp.visible = false; fuses[i].spr.visible = false; }
+  for (let i = 0; i < notes.length; i++) notes[i].done = !!s.items.notes[i];
+  for (let i = 0; i < batts.length; i++) if (s.items.batts[i]) { batts[i].taken = true; batts[i].g.visible = false; }
+  for (let i = 0; i < cassettes.length; i++) if (s.items.cassettes && s.items.cassettes[i]) { cassettes[i].taken = true; cassettes[i].g.visible = false; }
+  for (let i = 0; i < glowPickups.length; i++) if (s.items.glows && s.items.glows[i]) { glowPickups[i].taken = true; glowPickups[i].g.visible = false; }
+  updateAddsHud();
+  // ---- joueur et inventaire
+  elapsed = +s.elapsed || 0;
+  const ot = document.getElementById('objTitle'), ol = document.getElementById('objLine'), aux = document.getElementById('objAux');
+  torchBat = Math.max(0, Math.min(100, +s.torchBat || 0)); torchOn = !!s.torchOn;
+  thirdPerson = !!s.thirdPerson; rig.visible = thirdPerson; fp.visible = !thirdPerson; updateCross();
+  flash.intensity = torchOn ? FLASH_I : 0;
+  fpLens.material.emissiveIntensity = torchOn ? 2.6 : 0.02;
+  fpLens.material.color.set(torchOn ? 0xfff2d2 : 0x3a3a34);
+  lensGlow.visible = torchOn;
+  stamina = s.stamina === undefined ? 1 : Math.max(0, Math.min(1, +s.stamina));
+  glowSticks = s.glow === undefined ? 2 : Math.max(0, s.glow | 0);
+  updateAddsHud();
+  genOn = !!s.genOn; powerCut = !!s.powerCut; genProgress = +s.genProgress || 0;
+  // ---- hall
+  const exitSign = scene.userData.exitSign;
+  if (genOn) {
+    doorBlock.visible = false; doorGlow.intensity = 16;
+    if (exitSign) { exitSign.visible = true; exitSign.material.color.setHex(0x3dff88); }
+    genLampMat.color.setHex(0x7dffb4); genLampMat.emissive.setHex(0x38ff88); genLampMat.emissiveIntensity = 2.6;
+  } else if (powerCut) {
+    doorBlock.visible = true; doorGlow.intensity = 0;
+    if (exitSign) exitSign.visible = false;
+  } else if (fusesFound >= 3) {
+    doorGlow.intensity = 10;
+    if (exitSign) { exitSign.visible = true; exitSign.material.color.setRGB(1.25, 1.5, 1.25); }
+  }
+  doorOpening = false; doorOpenT = chapter >= 4 ? 1 : 0;
+  doorPivot.rotation.y = chapter >= 4 ? 1.95 : 0;
+  if (chapter >= 4) rmCol(doorCol);
+  gateUnlocked = !!s.gateUnlocked; gateOpenT = gateUnlocked ? 1 : 0;
+  if (gate) gate.position.y = gateUnlocked ? 2.45 : 0;
+  if (gateUnlocked) { rmCol(gateCol); gateCol = null; if (gateLampMat) { gateLampMat.color.setHex(0x2a0f0c); gateLampMat.emissive.setHex(0x2aff7a); } }
+  // ---- quai
+  quaiPower = !!s.quaiPower; quaiKey = !!s.quaiKey; craneDone = !!s.craneDone; quaiHold = 1.7;
+  if (quaiKey && quaiKeyMesh) quaiKeyMesh.visible = false;
+  if (quaiPower) { for (const l of panelLevers) l.rotation.z = 0.55; if (pendantLed) { pendantLed.material.emissive.setHex(0x3dff88); pendantLed.material.emissiveIntensity = 1.6; } }
+  if (craneDone) {
+    craneOn = false; craneT = 7.7;
+    if (craneTrolley) craneTrolley.position.x = 5.4;
+    if (craneCable) { craneCable.scale.y = 1.6; craneCable.position.set(5.4, 3.6, -71.3); }
+    if (craneHook) craneHook.position.set(5.4, 2.6, -71.3);
+    if (containerGrp) { containerGrp.position.x = 5.4; containerGrp.position.y = 0; }
+    rmCol(containerCol); containerCol = null;
+  }
+  // ---- tunnel
+  crankTaken = !!s.crankTaken; if (crankTaken && crankMesh) crankMesh.visible = false;
+  hatchOpen = !!s.hatchOpen;
+  if (hatchOpen) { hatchHold = 9; rmCol(hatchCol); hatchCol = null; if (hatchDoor) hatchDoor.visible = false; if (hatchWheel) hatchWheel.visible = false; }
+  // ---- secteur 7
+  tunnelT = 99; tunnelTeleported = true;
+  s9Teleported = true; s9Entering = false;
+  s7RadioTaken = !!s.s7RadioTaken; s7ExitOpen = !!s.s7ExitOpen; s7Chase = !!s.s7Chase; s7T = 99; s7Teleported = true;
+  if (s7RadioTaken) { if (talkieMesh) talkieMesh.visible = false; rmCol(s7ExitCol); s7ExitCol = null; }
+  if (s7ExitOpen) { s7ExitT = 99; if (s7ExitDoor) s7ExitDoor.visible = false; }
+  if (s7Chase) { s7ChaseT = 0; s7NextCry = elapsed + 2; }
+  // ---- secteur 8
+  s8T = 99; s8Teleported = true;
+  s8V1Done = !!s.s8V1; s8V2Done = !!s.s8V2;
+  for (let i = 0; i < 2; i++) { const d = i === 0 ? s8V1Done : s8V2Done; s8WheelSpin[i] = d ? 1 : 0; if (s8Wheels[i]) s8Wheels[i].rotation.z = s8WheelSpin[i] * 2.2; }
+  s8PressOpen = !!s.s8PressOpen; s8PressT = s8PressOpen ? 1 : 0;
+  if (s8PressOpen) { if (s8PressDoor) s8PressDoor.position.y = 2.6; rmCol(s8PressCol); s8PressCol = null; }
+  s8SasUnlocked = !!s.s8SasUnlocked; s8SasT = s8SasUnlocked ? 1 : 0;
+  if (s8SasUnlocked) {
+    if (s8SasDoor) s8SasDoor.position.y = 2.68;
+    rmCol(s8SasCol); s8SasCol = null;
+    if (s8SasLampMat) { s8SasLampMat.color.setHex(0x0f2a12); s8SasLampMat.emissive.setHex(0x2aff7a); s8SasLampMat.emissiveIntensity = 2.0; }
+  }
+  s8LiftOpen = false; s8LiftT = 0;
+  s8Purge = !!s.s8Purge; s8PurgeLeft = Math.max(0, +s.s8PurgeLeft || 0); s8Chase = !!s.s8Chase;
+  s8KeypadNear = false; s8CodeInput = ''; s8CodeErr = 0;
+  // ---- cabine et secteur 9
+  const L = s.lift || {};
+  rLift.unlocked = !!L.unlocked;
+  rLift.phase = 'idle'; rLift.dest = null; rLift.t = 0; rLift.swapped = false; rLift.hold = 0;
+  rLift.door = rLift.unlocked ? Math.max(0, Math.min(1, +L.door || 0)) : 0;
+  rLift.doorTarget = rLift.unlocked && L.doorTarget > 0.5 ? 1 : 0;
+  const q = s.s9 || {};
+  s9Visited = !!q.visited; s9IntroShown = !!q.intro;
+  for (let i = 0; i < 3; i++) {
+    s9Locked[i] = !!(q.locked && q.locked[i]);
+    s9Freq[i] = q.freq && Number.isFinite(+q.freq[i]) ? Math.max(S9_BAND_MIN, Math.min(S9_BAND_MAX, +q.freq[i])) : S9_BAND_MIN;
+    if (s9Locked[i]) s9Freq[i] = S9_CONSOLES[i].target;
+    s9Err[i] = 0;
+    s9DrawDial(i);
+  }
+  s9OnAir = !!q.onAir; s9Silence = false; s9SilenceLeft = 0; s9Heard = q.heard | 0;
+  s9Done = !!q.done; s9WinShown = false; s9Time = +q.time || 0;
+  s9LastReel = q.lastReel === undefined ? -1 : q.lastReel | 0; s9Farewell = !!q.farewell;
+  s9Hp = q.hp === undefined ? 100 : Math.max(1, Math.min(100, +q.hp));
+  s9EntityOn = false; if (s9Entity) s9Entity.visible = false; s9AttackT = 0;
+  for (let i = 0; i < s9Reels.length; i++) if (q.reels && q.reels[i]) { s9Reels[i].taken = true; s9Reels[i].g.visible = false; }
+  if (s9LastReel < 0) for (let i = 0; i < s9Reels.length; i++) if (s9Reels[i].taken) s9LastReel = Math.max(s9LastReel, i);
+  s9PrevChapter = Math.max(1, Math.min(12, s.s9PrevChapter | 0)) || 1;
+  if (s.s9PrevPos) { s9PrevPos.x = +s.s9PrevPos.x || 5.6; s9PrevPos.z = +s.s9PrevPos.z || -13.6; s9PrevPos.yaw = +s.s9PrevPos.yaw || 0; }
+  s9PrevVis = s.s9PrevVis ? { s7: !!s.s9PrevVis.s7, s8: !!s.s9PrevVis.s8, bunker: !!s.s9PrevVis.bunker, quai: !!s.s9PrevVis.quai } : { s7: false, s8: false, bunker: false, quai: false };
+  s9PrevObj = s.s9PrevObj ? { title: String(s.s9PrevObj.title || ''), line: String(s.s9PrevObj.line || ''), amber: !!s.s9PrevObj.amber } : null;
+  s9PhoneRing = 0; s9PhoneNext = 5 + Math.random() * 8; s9PhoneHold = 0; s9PhoneUse = false;
+  const s9DoorVisual = open => {
+    s9DoorTarget = open ? 1 : 0; s9DoorT = open ? 1 : 0;
+    if (s9Door) s9Door.position.y = 1.2 + s9DoorT * 2.46;
+    if (open) rmCol(s9DoorCol); else if (s9DoorCol && colliders.indexOf(s9DoorCol) < 0) colliders.push(s9DoorCol);
+  };
+  const inS9 = chapter === 13;
+  if (inS9 && q.silence) {
+    s9Silence = true; s9SilenceLeft = Math.max(0.5, +q.silenceLeft || S9_SILENCE); s9EntityOn = true; s9OnAir = true;
+    s9SilenceAnchor.x = +s.x || 0; s9SilenceAnchor.z = +s.z || 0;
+    s9DoorVisual(false);
+    s9Entity.position.set(251.5, 0, -9.45); s9Entity.visible = true;
+  } else {
+    s9DoorVisual(inS9 ? s9OnAir : false);
+  }
+  updateS9Hud();
+  // ---- peur et ambiance : on repart proprement
+  for (const k in scareFlags) delete scareFlags[k];
+  if (s.scare) for (const k in s.scare) scareFlags[k] = s.scare[k];
+  scareFlags.call = 1;
+  if (stalker.on) { stalker.on = false; stalker.g.visible = false; }
+  stalkerCool = chapter >= 10 ? 14 : 22; handCool = 6; scareCool = 0; torchFlicker = 0;
+  ghostNext = elapsed + 40 + Math.random() * 30; radioNext = elapsed + 20 + Math.random() * 20;
+  nextCreak = elapsed + 4; nextTunSteps = elapsed + 11; nextTunClang = elapsed + 8; nextBreath = elapsed + 3;
+  s7NextStep = elapsed + 4; s7NextCry = elapsed + 2; s8SteamT = 0; s8NextEvent = s8Purge ? elapsed + 2.4 : 0;
+  updateRadioLift(0);
+  // ---- position, objectif, écrans
+  player.pos.set(+s.x || 0, +s.y || 0, +s.z || 0); player.vel.set(0, 0, 0); player.onGround = true;
+  player.yaw = +s.yaw || 0; player.pitch = +s.pitch || 0;
+  camera.position.set(player.pos.x, player.eye, player.pos.z);
+  camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  if (s.obj) {
+    ot.textContent = s.obj.title || '';
+    ol.textContent = s.obj.line || '';
+    ol.classList.toggle('amber', !!s.obj.amber);
+    if (aux) { aux.textContent = s.obj.aux || ''; aux.classList.toggle('on', !!s.obj.auxOn); }
+  }
+  if (s8Purge) {
+    const au = document.getElementById('objAux');
+    if (au) { au.classList.add('on'); au.textContent = 'PURGE — ' + Math.max(0, s8PurgeLeft).toFixed(1).replace('.', ',') + ' s'; }
+  }
+  started = true; running = false; won = false;
+  for (const id of ['start', 'menu', 'win', 's9win', 'settings']) { const e = document.getElementById(id); if (e) e.classList.add('hidden'); }
+  elPause.classList.remove('hidden');
+  elHud.classList.add('on'); elCross.classList.add('on');
+  elUse.classList.remove('on');
+  if (fadeEl) fadeEl.style.opacity = '0';
+  const sb = document.getElementById('stamBar'); if (sb) sb.style.width = Math.round(stamina * 100) + '%';
+  document.getElementById('timer').textContent = fmt(elapsed);
+  const pi = document.getElementById('pauseInfo'); if (pi) pi.textContent = 'Partie chargée : ' + chapterLabel() + ' — ' + fmt(elapsed) + '. Cliquez sur Reprendre.';
+  syncMenu();
+  return true;
+}
+function tryLoadFromSave() {
+  const s = loadSaveData();
+  if (!s) return false;
+  try { return applySave(s); } catch (e) { console.warn('Sauvegarde illisible', e); return false; }
 }
 function toggleTorch() {
   if (!torchOn && torchBat <= 0) { sfxDeny(); toast('Pas de piles. La lampe est morte.'); return; }
@@ -7740,6 +9177,7 @@ if (isTouch) {
   btns.appendChild(mkBtn('Lampe', () => { if (running) toggleTorch(); }));
   btns.appendChild(mkBtn('Vue', () => { if (running) toggleView(); }));
   btns.appendChild(mkBtn('Bâton', () => { if (running) dropGlow(); }));
+  btns.appendChild(mkBtn('Pause', () => { if (running) pauseGame(); }));
   document.body.appendChild(btns);
 
   // pavé numérique pour le code du monte-charge
@@ -8199,8 +9637,8 @@ function radioTick(dt) {
   }
   radioNext -= dt;
   if (radioNext <= 0) {
-    const pool = chapter >= 10 ? (chapter === 12 ? RADIO_S8F : RADIO_S8) : chapter >= 9 ? RADIO_S7 : RADIO_AMBIENT;
-    radioNext = chapter >= 10 ? 24 + Math.random() * 20 : chapter >= 9 ? 30 + Math.random() * 22 : 44 + Math.random() * 38;
+    const pool = chapter === 13 ? RADIO_S9 : chapter >= 10 ? (chapter === 12 ? RADIO_S8F : RADIO_S8) : chapter >= 9 ? RADIO_S7 : RADIO_AMBIENT;
+    radioNext = chapter === 13 ? 26 + Math.random() * 18 : chapter >= 10 ? 24 + Math.random() * 20 : chapter >= 9 ? 30 + Math.random() * 22 : 44 + Math.random() * 38;
     let k = (Math.random() * pool.length) | 0;
     if (k === scareFlags.lastRadio) k = (k + 1) % pool.length;
     scareFlags.lastRadio = k;
@@ -8351,7 +9789,10 @@ function insideSolid(p) {
   const inS7 = (Math.abs(p.x - S7_X) < 11.6 - m && p.z > -55.9 + m && p.z < 8.3) ||
     (p.z >= 8.0 && p.z < 11.35 - m && Math.abs(p.x - S7_EXIT_X) < 1.2 - m);
   const inS8 = p.x > 183.4 && p.x < 220.6 && p.z > -96.6 && p.z < 20.6;
-  if (!inHall && !inCorr && !inQuai && !inTun && !inS7 && !inS8) return true;
+  const inS9 = p.x > 243.4 && p.x < 276.6 && p.z > -22.6 && p.z < 18.6;
+  // cabine de service du hall (creusée dans le mur nord)
+  const inRLiftH = p.x > 6.35 && p.x < 8.85 && p.z <= -16.9 && p.z > -20.1;
+  if (!inHall && !inCorr && !inQuai && !inTun && !inS7 && !inS8 && !inS9 && !inRLiftH) return true;
   for (const b of colliders) {
     if (p.y > b.max.y + 0.15 || p.y < b.min.y - 0.15) continue;
     if (p.x > b.min.x - m && p.x < b.max.x + m && p.z > b.min.z - m && p.z < b.max.z + m) return true;
@@ -8382,7 +9823,11 @@ function resolveCollisions(p) {
       }
     }
   }
-  if (p.x > 160) {
+  if (p.x > 230) {
+    // secteur 9 : radio Valmont (régie et cabine)
+    p.x = Math.max(244 + r, Math.min(276 - r, p.x));
+    p.z = Math.max(-22 + r, Math.min(18 - r, p.z));
+  } else if (p.x > 160) {
     // secteur 8 : chaufferie, archives, salle de contrôle
     p.x = Math.max(184 + r, Math.min(220 - r, p.x));
     p.z = Math.max(-96 + r, Math.min(S8_Z0 - r, p.z));
@@ -8398,6 +9843,10 @@ function resolveCollisions(p) {
   } else if (p.x > 50) {
     p.x = Math.max(56.2 + r, Math.min(63.8 - r, p.x));
     p.z = Math.max(-50.3 + r, Math.min(5.6 - r, p.z));
+  } else if (p.z <= -W / 2 && p.x > 6.3 && p.x < 8.9 && p.z > -20.2) {
+    // cabine de service du hall
+    p.x = Math.max(6.42 + r, Math.min(8.78 - r, p.x));
+    p.z = Math.max(-19.68 + r, p.z);
   } else if (p.z > -W / 2) {
     const lim = W / 2 - r;
     p.x = Math.max(-lim, Math.min(lim, p.x));
@@ -8671,6 +10120,8 @@ function update(dt) {
   updateBunker(dt);
   updateS7(dt);
   updateS8(dt);
+  updateS9(dt);
+  updateRadioLift(dt);
   updateItems(dt);
   updateFear(dt);
 
@@ -8986,15 +10437,15 @@ document.getElementById('cheatClose').addEventListener('click', () => closeCheat
 cheatSyncUi();
 // téléphone : cinq appuis rapides sur le titre de l'écran d'accueil ouvrent la demande de code
 (() => {
-  const h = document.querySelector('#start h1');
-  let n = 0, t = 0;
-  if (!h) return;
-  h.addEventListener('click', () => {
-    const now = performance.now();
-    if (now - t > 2500) n = 0;
-    t = now;
-    if (++n >= 5) { n = 0; if (!cheatOpen && !elDevCode.classList.contains('on')) openDevCode(); }
-  });
+  for (const h of document.querySelectorAll('#start h1, #menu h1')) {
+    let n = 0, t = 0;
+    h.addEventListener('click', () => {
+      const now = performance.now();
+      if (now - t > 2500) n = 0;
+      t = now;
+      if (++n >= 5) { n = 0; if (!cheatOpen && !elDevCode.classList.contains('on')) openDevCode(); }
+    });
+  }
 })();
 
 addEventListener('keydown', e => {
@@ -9055,6 +10506,13 @@ window.__dbg.tunnel = () => { goTunnel(); tunnelT = 99; };
 window.__dbg.items = () => ({ batts: batts.filter(b => !b.taken).length, notes: notes.filter(n => !n.done).length, bat: +torchBat.toFixed(1) });
 window.__dbg.adds = () => ({ cassettes: cassettes.filter(c => c.taken).length + '/' + cassettes.length, glowSticks, glowActive: glowActive.length, glowLight: +glowLight.intensity.toFixed(2), stamina: +stamina.toFixed(2), lock: staminaLock });
 window.__dbg.glow = () => dropGlow();
+window.__dbg.s9go = () => { enterS9(); };
+window.__dbg.rlift = () => ({ unlocked: rLift.unlocked, phase: rLift.phase, dest: rLift.dest, door: +rLift.door.toFixed(2), chapter, px: +player.pos.x.toFixed(2), pz: +player.pos.z.toFixed(2), s9seen: s9Visited });
+window.__dbg.s9state = () => ({ chapter, teleported: s9Teleported, locked: s9Locked.slice(), freq: s9Freq.map(f => +f.toFixed(2)), onAir: s9OnAir, door: +s9DoorT.toFixed(2), silence: s9Silence, left: +s9SilenceLeft.toFixed(1), done: s9Done, reels: s9Reels.filter(r => r.taken).length, px: +player.pos.x.toFixed(2), pz: +player.pos.z.toFixed(2), aux: (document.getElementById('objAux') || {}).textContent || '', win: !document.getElementById('s9win').classList.contains('hidden'), phoneRing: +s9PhoneRing.toFixed(1), hp: s9Hp, attack: +s9AttackT.toFixed(2), ent: s9Entity ? [+s9Entity.position.x.toFixed(2), +s9Entity.position.z.toFixed(2)] : null });
+window.__dbg.s9set = i => { s9Freq[i] = S9_CONSOLES[i].target; s9Locked[i] = true; s9DrawDial(i); if (s9Locked.every(Boolean)) s9OpenCabine(); };
+window.__dbg.s9phone = () => { player.pos.set(S9_PHONE.x, 0, S9_PHONE.z + 1.5); player.yaw = 0; player.pitch = 0; };
+window.__dbg.phoneState = () => ({ ring: +s9PhoneRing.toFixed(2), next: +s9PhoneNext.toFixed(1), hold: +s9PhoneHold.toFixed(2), color: s9PhoneMat.color.getHexString() });
+window.__dbg.ringPhone = () => { s9PhoneNext = 0; };
 window.__dbg.casAt = () => cassettes.map(c => ({ i: c.idx + 1, x: c.x, z: c.z, taken: c.taken }));
 window.__dbg.descend = () => { chapter = 5; startDescent(); };
 window.__dbg.s8go = phase => {
@@ -9107,21 +10565,23 @@ window.__dbg.assets = () => ({ ok: ASSETS.ok, tex: Object.assign({}, ASSET_TEX_S
 window.__dbg.ghost = txt => ghostLine(txt || 'ne regarde pas derrière');
 window.__dbg.panic = () => +panicV.toFixed(2);
 
-/* qualité : performance / fluide / belle 2K / ultra 4K */
+/* qualité : performance / fluide / belle 2K / ultra 4K
+ * Le rendu est plafonné en nombre de pixels : sur un écran 4K, « ultra » dessine environ 1800p
+ * puis agrandit (netteté renforcée), au lieu de calculer 8 millions de pixels. La résolution
+ * interne baisse aussi toute seule si la machine peine, sans enlever les effets. */
+let resScale = 1;
 function qPixelRatio(q) {
   const dpr = window.devicePixelRatio || 1;
-  if (!q.maxPx) return Math.min(dpr, q.pr);
-  // plafond en nombre de pixels : rendu en 2K (belle) ou 4K (ultra), même sur un petit écran
-  const budget = Math.sqrt(q.maxPx / Math.max(1, innerWidth * innerHeight));
-  return Math.max(0.75, Math.min(q.pr, budget));
+  const cap = q.maxPx ? Math.sqrt(q.maxPx / Math.max(1, innerWidth * innerHeight)) : dpr;
+  return Math.max(0.25, Math.min(q.pr, cap) * resScale);
 }
 const QUALITY = [
-  { name: 'performance', pr: 0.7, maxPx: 0, composer: false, shadows: false, dust: false, motes: false, normals: false, lights: 1, shadowSize: 512, beam: false, grain: 0, sharp: 0, bloom: [0.3, 0.62, 0.9] },
-  { name: 'fluide', pr: 1, maxPx: 0, composer: false, shadows: false, dust: false, motes: true, normals: true, lights: 3, shadowSize: 512, beam: true, grain: 0, sharp: 0, bloom: [0.3, 0.62, 0.9] },
-  { name: 'belle · 2K', pr: 2, maxPx: 2560 * 1440, composer: true, shadows: true, dust: true, motes: true, normals: true, lights: 3, shadowSize: 2048, beam: true, grain: 0.045, sharp: 0.35, bloom: [0.34, 0.66, 0.88] },
-  { name: 'ultra · 4K', pr: 2.5, maxPx: 3840 * 2160, composer: true, shadows: true, dust: true, motes: true, normals: true, lights: 4, shadowSize: 4096, beam: true, grain: 0.04, sharp: 0.5, bloom: [0.42, 0.72, 0.85] }
+  { name: 'performance', pr: 0.75, maxPx: 1280 * 720, composer: false, shadows: false, dust: false, motes: false, normals: false, lights: 1, shadowSize: 512, beam: false, grain: 0, sharp: 0, bloom: [0.3, 0.62, 0.9] },
+  { name: 'fluide', pr: 1, maxPx: 1920 * 1080, composer: false, shadows: false, dust: false, motes: true, normals: true, lights: 3, shadowSize: 512, beam: true, grain: 0, sharp: 0, bloom: [0.3, 0.62, 0.9] },
+  { name: 'belle · 2K', pr: 2, maxPx: 2560 * 1440, composer: true, shadows: true, dust: true, motes: true, normals: true, lights: 3, shadowSize: 2048, beam: true, grain: 0.045, sharp: 0.4, bloom: [0.34, 0.66, 0.88] },
+  { name: 'ultra · 4K', pr: 2.5, maxPx: 3200 * 1800, composer: true, shadows: true, dust: true, motes: true, normals: true, lights: 4, shadowSize: 2048, beam: true, grain: 0.04, sharp: 0.6, bloom: [0.42, 0.72, 0.85] }
 ];
-let qLevel = isTouch ? 0 : 3;
+let qLevel = isTouch ? 0 : 2;
 let qualityManual = false, autoQRun = false;
 const qualityBtn = document.getElementById('quality');
 function applyQuality() {
@@ -9151,7 +10611,8 @@ function applyQuality() {
   filmPass.uniforms.res.value.set(innerWidth * pr, innerHeight * pr);
   renderer.toneMappingExposure = q.composer ? 1.13 : 1.08;
   scene.environment = null;
-  lamps.forEach((L, i) => { L.on = i < q.lights; });
+  // les lampes coupées sont masquées : moins de lumières à calculer pour chaque pixel
+  lamps.forEach((L, i) => { L.on = i < q.lights; if (L.light) { L.light.visible = i < q.lights; L.light.intensity = 0; } });
   viewFill.intensity = q.lights > 1 ? 0.32 : 0.24; // éclaire seulement la main et la torche
   bounce.intensity = q.lights > 1 ? 5 : 2;
   scene.traverse(o => {
@@ -9168,7 +10629,13 @@ function applyQuality() {
   });
   qualityBtn.textContent = 'Qualité : ' + q.name;
 }
-qualityBtn.addEventListener('click', () => { qualityManual = true; qLevel = (qLevel + 1) % QUALITY.length; applyQuality(); toast('Qualité : ' + QUALITY[qLevel].name + '.'); });
+function cycleQuality() {
+  qualityManual = true; resScale = 1; qLevel = (qLevel + 1) % QUALITY.length; applyQuality();
+  saveSettings(); syncSettingsUI();
+  const pr = qPixelRatio(QUALITY[qLevel]);
+  toast('Qualité : ' + QUALITY[qLevel].name + ' — rendu ' + Math.round(innerWidth * pr) + '×' + Math.round(innerHeight * pr) + '.');
+}
+qualityBtn.addEventListener('click', cycleQuality);
 
 /* easter egg : sept tapes sur l'horloge ouvrent le vrai canal 7 */
 (function secretClock() {
@@ -9203,10 +10670,20 @@ const KEEP_LIT = new Set([flash, viewFill, glowLight]);
 const darkLights = [];
 scene.traverse(o => { if (o.isLight && !KEEP_LIT.has(o) && o.parent !== cheatLights) darkLights.push(o); });
 function enforceDark() {
-  if (cheat.fullLight) return;
+  // Une lumière éteinte est aussi masquée : three.js ne la calcule plus pour aucun pixel.
+  // C'est le plus gros gain en 4K : on passe d'une vingtaine de lumières à deux ou trois.
+  if (cheat.fullLight) {
+    for (let i = 0; i < darkLights.length; i++) {
+      const L = darkLights[i];
+      const on = L.intensity > 0.02;
+      if (L.visible !== on) L.visible = on;
+    }
+    return;
+  }
   for (let i = 0; i < darkLights.length; i++) {
     const L = darkLights[i];
     if (L.intensity !== 0) L.intensity = 0;
+    if (L.visible) L.visible = false;
   }
 }
 
@@ -9563,34 +11040,110 @@ window.__dbg.mpJoin = mpJoin;
   });
 })();
 
-applyQuality();
-window.__dbg.setQuality = n => { qualityManual = true; qLevel = Math.max(0, Math.min(QUALITY.length - 1, n)); applyQuality(); };
-window.__dbg.quality = () => ({ level: qLevel, name: QUALITY[qLevel].name, pr: +qPixelRatio(QUALITY[qLevel]).toFixed(2), shadow: flash.shadow.mapSize.x });
+/* ---- paramètres (qualité, sensibilité, son) enregistrés dans le navigateur ---- */
+const SET_KEY = 'secteur7_set_v1';
+function saveSettings() {
+  try { localStorage.setItem(SET_KEY, JSON.stringify({ mouse: REG.sensibiliteSouris, touch: REG.sensibiliteTactile, quality: qLevel, manual: qualityManual, sound: !muted })); } catch (e) {}
+}
+function syncSettingsUI() {
+  const q = document.getElementById('setQuality'); if (q) q.value = String(qLevel);
+  const m = document.getElementById('setMouse'), mv = document.getElementById('setMouseVal');
+  if (m) m.value = REG.sensibiliteSouris; if (mv) mv.textContent = Number(REG.sensibiliteSouris).toFixed(2);
+  const t = document.getElementById('setTouch'), tv = document.getElementById('setTouchVal');
+  if (t) t.value = REG.sensibiliteTactile; if (tv) tv.textContent = Number(REG.sensibiliteTactile).toFixed(2);
+  const s = document.getElementById('setSound'); if (s) { s.textContent = muted ? 'Coupé' : 'Activé'; s.classList.toggle('on', !muted); }
+  const f = document.getElementById('setFs'); if (f) f.textContent = fsActive() ? 'Quitter' : 'Activer';
+  const sv = loadSaveData(), w = document.getElementById('setSaveInfo'), wipe = document.getElementById('setWipe');
+  if (w) w.textContent = sv ? chapterLabel(sv.ch) + ' — ' + fmt(sv.elapsed) : 'Aucune sauvegarde';
+  if (wipe) wipe.disabled = !sv;
+}
+function initSettings() {
+  let j = null; try { j = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); } catch (e) {}
+  if (j && typeof j === 'object') {
+    if (Number.isFinite(+j.mouse)) REG.sensibiliteSouris = Math.max(0.1, Math.min(5, +j.mouse));
+    if (Number.isFinite(+j.touch)) REG.sensibiliteTactile = Math.max(0.1, Math.min(5, +j.touch));
+    if (Number.isFinite(+j.quality)) { qLevel = Math.max(0, Math.min(QUALITY.length - 1, j.quality | 0)); if (j.manual) qualityManual = true; }
+    if (j.sound === false) muted = true;
+  }
+  applyQuality();
+  syncSettingsUI();
+}
+document.getElementById('setQuality').addEventListener('change', e => {
+  qualityManual = true; resScale = 1; qLevel = Math.max(0, Math.min(QUALITY.length - 1, (+e.target.value | 0)));
+  applyQuality(); saveSettings(); syncSettingsUI();
+});
+document.getElementById('setMouse').addEventListener('input', e => {
+  REG.sensibiliteSouris = Math.max(0.1, Math.min(5, +e.target.value || 1));
+  const v = document.getElementById('setMouseVal'); if (v) v.textContent = REG.sensibiliteSouris.toFixed(2);
+  saveSettings();
+});
+document.getElementById('setTouch').addEventListener('input', e => {
+  REG.sensibiliteTactile = Math.max(0.1, Math.min(5, +e.target.value || 1));
+  const v = document.getElementById('setTouchVal'); if (v) v.textContent = REG.sensibiliteTactile.toFixed(2);
+  saveSettings();
+});
+document.getElementById('setSound').addEventListener('click', () => {
+  muted = !muted;
+  if (masterBus) masterBus.gain.value = muted ? 0 : 0.9;
+  if (muted) assetSndPause('ambiance', true);
+  else if (running) { if (actx && actx.state === 'suspended') actx.resume(); assetSndPlay('ambiance', { loop: true, volume: 0.5 }); }
+  saveSettings(); syncSettingsUI();
+});
+document.getElementById('setFs').addEventListener('click', () => { if (fsActive()) exitFullscreen(); else goFullscreen(); setTimeout(syncSettingsUI, 150); });
+document.getElementById('setWipe').addEventListener('click', () => {
+  if (!loadSaveData()) return;
+  if (!confirm('Effacer la sauvegarde enregistrée ?')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  syncSettingsUI(); syncMenu();
+});
+initSettings();
+window.__dbg.setQuality = n => { qualityManual = true; resScale = 1; qLevel = Math.max(0, Math.min(QUALITY.length - 1, n)); applyQuality(); saveSettings(); syncSettingsUI(); };
+window.__dbg.save = () => saveGame();
+window.__dbg.load = () => { location.href = location.pathname + '?load=' + Date.now(); };
+window.__dbg.saveInfo = () => { const sv = loadSaveData(); return sv ? { ch: sv.ch, elapsed: sv.elapsed, date: sv.date, label: chapterLabel(sv.ch) } : null; };
+window.__dbg.showScreen = id => showScreen(id);
+window.__dbg.useSave = s => applySave(s);
+window.__dbg.quality = () => {
+  const pr = qPixelRatio(QUALITY[qLevel]);
+  return { level: qLevel, name: QUALITY[qLevel].name, pr: +pr.toFixed(2), w: Math.round(innerWidth * pr), h: Math.round(innerHeight * pr),
+    resScale: +resScale.toFixed(2), shadow: flash.shadow.mapSize.x, manual: qualityManual, screen: innerWidth + '×' + innerHeight, dpr: window.devicePixelRatio || 1 };
+};
+window.__dbg.fps = (ms = 1000) => new Promise(res => {
+  let n = 0; const t0 = performance.now();
+  const f = () => { n++; if (performance.now() - t0 >= ms) res(+(n * 1000 / (performance.now() - t0)).toFixed(1)); else requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+});
 
-// si la machine peine, on baisse automatiquement la qualité
+// si la machine peine, on baisse d'abord la résolution interne, puis la qualité
 function autoQuality() {
   if (autoQRun) return;
   autoQRun = true;
-  let last = performance.now(), acc = 0, cnt = 0, down = 0, wins = 0;
-  const startT = last;
+  let winT = performance.now(), cnt = 0, good = 0, bad = 0, cool = 0;
   function tick(now) {
-    if (!running || won || qualityManual) { autoQRun = false; return; }
-    const dt = now - last; last = now;
-    if (dt > 0 && dt < 150) { acc += dt; cnt++; }
-    if (now - startT > 2000 * (wins + 1)) {
-      wins++;
-      const fps = cnt ? 1000 / (acc / cnt) : 30;
-      if (fps < 30) {
-        down++;
-        if (down >= 2 && qLevel > 0) {
-          qLevel--; applyQuality(); down = 0;
-          toast('Qualité ajustée pour rester fluide : ' + QUALITY[qLevel].name + '.');
-        }
-      } else down = 0;
-      acc = 0; cnt = 0;
-      if (qLevel === 0 || wins >= 10) { autoQRun = false; return; }
-    }
     requestAnimationFrame(tick);
+    if (!running || won || qualityManual) { winT = now; cnt = 0; good = 0; bad = 0; return; }
+    cnt++;
+    const span = now - winT;
+    if (span < 1200) return;
+    const fps = cnt * 1000 / span;
+    winT = now; cnt = 0;
+    if (fps < 40) {
+      good = 0; bad++;
+      if (resScale > 0.56 && qLevel > 0) {
+        resScale = Math.max(0.55, resScale * 0.85); applyQuality();
+      } else if (bad >= 3 && qLevel > 0) {
+        qLevel--; resScale = 1; bad = 0; cool = now + 45000; applyQuality();
+        toast('Qualité ajustée pour rester fluide : ' + QUALITY[qLevel].name + '.');
+      }
+    } else if (fps > 57) {
+      bad = 0; good++;
+      if (resScale < 1 && good >= 3) {
+        resScale = Math.min(1, resScale / 0.85); good = 1; applyQuality();
+      } else if (good >= 6 && qLevel < QUALITY.length - 1 && now > cool) {
+        qLevel++; resScale = 1; good = 0; bad = 0; cool = now + 60000; applyQuality();
+        toast('Qualité améliorée : ' + QUALITY[qLevel].name + '.');
+      }
+    } else { good = 0; bad = 0; }
   }
   requestAnimationFrame(tick);
 }
@@ -9618,10 +11171,14 @@ function animate() {
 }
 
 // l'écran de chargement disparaît quand la première image est prête
+const loadedFromSave = /[?&]load=/.test(location.search) ? tryLoadFromSave() : false;
 requestAnimationFrame(() => {
   setTimeout(() => {
     document.getElementById('boot').classList.add('off');
-    document.getElementById('start').classList.remove('hidden');
+    if (!loadedFromSave) {
+      if (/[?&]new=/.test(location.search)) document.getElementById('start').classList.remove('hidden');
+      else { document.getElementById('menu').classList.remove('hidden'); syncMenu(); }
+    }
   }, 450);
   animate();
 });

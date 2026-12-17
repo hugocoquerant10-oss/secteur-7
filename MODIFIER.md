@@ -52,7 +52,7 @@ Un fichier avec une faute de frappe est ignoré : le jeu garde ses valeurs norma
 
 ## Les niveaux et les voix
 
-Le jeu compte maintenant 12 chapitres. Après le secteur 7, l'issue de secours descend au **secteur 8** :
+Le jeu compte 12 chapitres, plus le niveau secret du **secteur 9** (voir la section « Secteur 9 » plus bas). Après le secteur 7, l'issue de secours descend au **secteur 8** :
 chaufferie (fermer deux vannes), archives (trouver le code du sas), salle de contrôle (lancer la purge et
 atteindre le monte-charge avant la fin du compte à rebours). Pour changer le code du sas, modifie `codeSas`.
 
@@ -61,10 +61,21 @@ Les voix de la radio sont des fichiers enregistrés avec des voix neurales fran�
 pendant la partie. Pour changer une réplique : remplace le texte dans `VOICE_LINES` (dans `index.html`)
 et le fichier MP3 correspondant dans `assets/snd/`, ou demande-le à l'agent.
 
-Le bouton **Qualité** (en bas à droite) passe de `performance` à `fluide`, `belle · 2K` puis `ultra · 4K`.
-En `belle · 2K` et `ultra · 4K` : rendu en 2K ou 4K, ombres portées de la lampe, bloom, netteté, grain,
-poussière et faisceau volumétrique. En `ultra · 4K`, une quatrième lumière de plafond s'ajoute et les
-ombres passent en 4096. Le jeu baisse tout seul la qualité si l'image devient trop lente.
+Le bouton **Qualité** (en bas à droite) ou la touche **K** en jeu passe de `performance` à `fluide`, `belle · 2K` puis `ultra · 4K`.
+En `belle · 2K` et `ultra · 4K` : ombres portées de la lampe, bloom, netteté, grain,
+poussière et faisceau volumétrique. En `ultra · 4K`, une quatrième lumière de plafond s'ajoute.
+
+- **4K fluide sans perdre les effets** : le nombre de pixels dessinés est plafonné par `maxPx`
+  (`QUALITY` dans `index.html`) : `performance` = 720p, `fluide` = 1080p, `belle` = 1440p,
+  `ultra` = 1800p. Sur un écran 4K, l'image interne est agrandie jusqu'au 4K avec une netteté renforcée,
+  au lieu de calculer 8 millions de pixels. Les ombres restent en 2048.
+- **Lumières éteintes masquées** : `enforceDark()` cache les lumières à intensité nulle, donc le jeu
+  n'en calcule que 2 ou 3 par pixel (au lieu d'une vingtaine).
+- **Qualité automatique** : au démarrage, un PC démarre en `belle · 2K`. Toutes les 1,2 s, le jeu mesure
+  les images par seconde. En dessous de 40 i/s, il baisse d'abord la résolution interne (`resScale`,
+  jusqu'à 55 %) sans enlever les effets, puis passe au niveau inférieur. Au-dessus de 57 i/s, il remonte.
+  Un clic sur le bouton **Qualité** ou la touche **K** fixe le niveau choisi et coupe l'ajustement automatique.
+- `window.__dbg.quality()` affiche le niveau, la taille réelle du rendu et `resScale` (outil développeur).
 Les textures de `assets/tex/` peuvent être en 1024 ou 2048 px (carrées).
 
 ## Les ajouts : cassettes, bâtons lumineux, souffle
@@ -77,6 +88,69 @@ Les textures de `assets/tex/` peuvent être en 1024 ou 2048 px (carrées).
   Les positions sont dans `GLOW_SPOTS`.
 - **Souffle** : courir vide la barre de souffle en 7 secondes environ. À zéro, il faut marcher pour récupérer.
   Pendant les poursuites (secteur 7 et secteur 8), le souffle ne baisse pas.
+
+## Secteur 9 — le niveau secret (téléphone rose)
+
+Dans le hall, près de la porte de sortie (à droite), un **téléphone rose** se met à sonner toutes les 16 à 28 secondes.
+Maintenez **E** devant pendant qu'il sonne pour décrocher (hors sonnerie, il ne répond pas) : la **cabine de service** (creusée dans le mur nord, juste derrière le
+téléphone) s'ouvre en bourdonnant. Entrez dans la cabine et maintenez **E** : les portes coulissent,
+la cabine descend (secousses, grincements, la lumière lâche un instant), puis les portes s'ouvrent sur le
+**secteur 9 — Radio Valmont**, la station de radio oubliée. Pas de téléportation : le trajet se voit.
+Dans le secteur 9, la même cabine (mur sud, derrière le point d'arrivée) permet de remonter au hall
+(maintenir **E** dans la cabine). Après la victoire, « Retourner dans l'usine » fait remonter la cabine.
+Une fois le niveau terminé, le téléphone du hall ne fait plus que répéter une phrase.
+
+**Sonnerie du téléphone** : le téléphone rose sonne toutes les 16 à 28 secondes (4,2 secondes de sonnerie).
+La sonnerie est un grelot fabriqué par le jeu (`phoneBellRing` dans `index.html`). On ne peut décrocher
+que pendant la sonnerie : devant le téléphone, le panneau indique « Le téléphone rose ne sonne pas »
+en dehors des 4,2 secondes. La couleur du téléphone est `s9PhoneMat`, le rythme est réglé dans
+`updateS9Phone` (`s9PhoneNext = 16 + Math.random() * 12`, `s9PhoneRing = 4.2`).
+Les réglages de la cabine sont `RLIFT_H` (hall), `RLIFT_S` (studio 9) et `rLift` dans `index.html`.
+
+- **Régie** : trois consoles à accorder (A sur le mur ouest, B sur le mur est, C devant la cabine).
+  Maintenez **E** : l'aiguille balaie le cadran de 87,0 à 108,0 MHz. Relâchez **E** quand la fréquence
+affichée est la bonne (écart accepté : ±0,45 MHz). Sinon l'aiguille retombe et il faut recommencer.
+  Le panneau du mur ouest donne A = 87,6 et C = 103,7. Pour B (96,4), écoutez la **bande de Camille**
+  posée sur la table de mixage. Une note près de l'entrée rappelle tout cela.
+- **Bandes magnétiques** : trois bobines à ramasser dans le studio (une compte dans le compteur
+  « bandes magnétiques » du panneau d'objectif et sur l'écran de fin secret). La touche **L** en jeu
+  réécoute la dernière bande ramassée.
+- **La cabine du silence** : quand les trois fréquences sont verrouillées, l'enseigne **ON AIR**
+s'allume et la porte de la cabine s'ouvre. Entrez : la porte se referme et un compte à rebours
+de **25 secondes** démarre. Il faut rester immobile (bouger de plus de 0,45 m remet le compte à 25)
+et **lampe éteinte** (touche F ou bouton Lampe ; lampe allumée = compte en pause).
+Si vous bougez, le **bonhomme en noir** (la silhouette de la cabine) jaillit devant vous et frappe :
+la barre **vie** baisse de 35 (elle apparaît dans le panneau d'objectif). À 0, vous êtes ramené
+juste devant la cabine avec 100 de vie, et vous pouvez retenter l'épreuve sans refaire les fréquences.
+  Quand la voix est passée, l'écran « La voix » s'affiche ; **Retourner dans l'usine** ramène au hall.
+- **Scènes paranormales du secteur 9** (chacune se déclenche une fois) :
+  dans le hall, quand le téléphone rose sonne, la lampe grésille et une voix souffle « décroche » ;
+  en avançant vers la table de mixage, une silhouette apparaît derrière la vitre de la cabine et la radio
+  prévient qu'il n'y a jamais eu personne ; un mauvais réglage affiche « mauvaise voix », « pas celle-là »
+  ou « elle t'écoute » (et une silhouette au fond de la régie au deuxième échec) ; la bande 3 déclenche
+  une apparition juste devant vous avec « … et le vôtre, à la fin. » ; dans la cabine, allumer la lampe
+  affiche « éteins-la », et à la moitié du silence la voix souffle « ne bouge pas » ; après la victoire,
+  de retour dans le hall, « … à la prochaine émission. » s'affiche. Le code est dans `updateS9Scares`.
+- **Réglages dans `index.html`** : `S9_FREQS` (les trois fréquences), `S9_TOL` (écart accepté),
+  `S9_SCAN` (vitesse du balayage), `S9_SILENCE` (durée du silence), `S9_BAND_MIN` / `S9_BAND_MAX`
+  (bornes du cadran), `S9_CONSOLES` (positions des consoles), `S9_REELS` (textes des bandes),
+  `RADIO_S9` (répliques de la radio dans le studio). En code, ce niveau est le chapitre 13.
+
+## Menu, paramètres et sauvegarde
+
+- **Menu principal** (`#menu`) : au démarrage, boutons Jouer, Continuer, Sauvegarder la partie,
+  Paramètres. « Jouer » ouvre l'écran de briefing (`#start`) ; « Continuer » charge la sauvegarde.
+- **Pause** (touche Échap ou bouton « Pause » sur téléphone, `#pause`) : Reprendre, Sauvegarder la partie,
+  Charger la sauvegarde, Paramètres, Menu principal.
+- **Sauvegarde** : un seul emplacement, dans la mémoire du navigateur (`localStorage`, clé
+  `secteur7_save_v1`). Elle garde le chapitre, la position, les objets ramassés, les énigmes résolues
+  et l'état du secteur 9. Impossible pendant une transition (monte-charge, cabine, cinématiques).
+  Après un chargement, le jeu s'ouvre sur l'écran Pause avec « Partie chargée » : appuie sur Reprendre.
+  Pour tout effacer : Paramètres → Sauvegarde → Effacer.
+- **Paramètres** (`#settings`) : qualité graphique, sensibilité souris, sensibilité tactile, son, plein écran.
+  Ils sont gardés dans `localStorage` (clé `secteur7_set_v1`). Réglages en code : `SAVE_KEY`, `SET_KEY`,
+  `chapterLabel()`, `buildSave()`, `saveGame()`, `applySave()`.
+- **Adresses** : `?new=` ouvre directement le briefing ; `?load=` charge la sauvegarde au démarrage.
 
 ## Panneau de triche (développeur)
 

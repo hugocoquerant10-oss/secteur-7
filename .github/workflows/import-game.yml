@@ -17,26 +17,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch game
         run: |
-          BASE="https://secteur-7-tq0wu1-preview.freebuff.site"
-          curl -fsSL "$BASE/" -o index.html
-          for f in manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png; do
-            curl -fsSL "$BASE/$f" -o "$f"
-            test -s "$f"
-          done
-          # données externes : tout le dossier assets/ listé dans assets/index.json
-          rm -rf assets && mkdir -p assets
-          if curl -fsSL "$BASE/assets/index.json" -o assets/index.json; then
-            python3 import/fetch_assets.py
-          else
-            echo '{"version":1,"tex":{},"snd":{}}' > assets/index.json
-          fi
-          if curl -fsSL "$BASE/assets/reglages.json" -o assets/reglages.json; then echo "reglages ok"; fi
-          ls -lR assets
+          URL="https://tmpfiles.org/dl/1797511553.87ed09d31aa93b8e/wyAFG6W7cEiB/s7small.tgz"
+          curl -fsSL "$URL" -o /tmp/s7.tgz
+          file /tmp/s7.tgz
+          tar xzf /tmp/s7.tgz -C .
+          grep -q "secteur7-v20" sw.js
+          ls -l index.html sw.js MODIFIER.md
           head -c 80 index.html
       - name: Commit
         run: |
           git config user.name "Freebuff"
           git config user.email "noreply@freebuff.com"
-          git add -A index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png assets
-          git commit -m "Ajout du jeu Secteur 7" || exit 0
+          git add -A index.html sw.js MODIFIER.md
+          git commit -m "Menu, parametres et sauvegarde" || exit 0
           git push

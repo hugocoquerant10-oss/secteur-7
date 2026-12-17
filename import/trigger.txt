@@ -1,1 +1,1 @@
-Import du jeu : 2026-12-15 21:56 - reglages telephone (a3b9c5)
+Import du jeu : 2026-12-17 12:42 - menu, parametres, sauvegarde (v20)

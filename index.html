@@ -129,20 +129,17 @@
   .touch .menuBtns{max-width:100%}
   .touch .setRow{flex-wrap:wrap}
   .touch .setRow select,.touch .setRow input[type=range]{flex:1 1 100%}
+  /* carnet de bord */
+  #journal .card{text-align:left}
+  #journal .lede{font-size:11px;line-height:1.6;color:#d6cbbb;text-transform:none;letter-spacing:.02em;margin:8px 0 2px;max-width:none}
+  .jrTabs{display:flex;gap:8px;margin:12px 0 10px}
+  .jrTabs .mbtn{flex:1;padding:9px 12px}
+  .jrTabs .mbtn:not(.primary){opacity:.6;background:rgba(20,18,16,.9);color:#e9e4da}
+  .jrList{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding-right:2px}
+  .jrItem{padding:9px 12px;border-left:2px solid rgba(240,203,135,.55);background:rgba(18,16,14,.6);font-size:11px;line-height:1.6;letter-spacing:.02em;color:#d6cbbb}
+  .jrItem.empty{border-left-color:rgba(233,228,218,.15);color:#8f8a80}
+  .jrItem b{display:block;margin-bottom:2px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#e9a95f}
   .hidden{display:none!important}
-  /* trophées */
-  #trophees .card{text-align:left}
-  .troList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;max-height:52vh;overflow:auto;padding-right:2px}
-  .troItem{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(233,228,218,.12);border-radius:3px;background:rgba(16,15,14,.6);opacity:.48}
-  .troItem.on{opacity:1;border-color:rgba(240,203,135,.6);background:rgba(46,36,20,.55)}
-  .troItem .ico{font-size:18px;line-height:1.1;flex:0 0 auto;width:22px;text-align:center}
-  .troItem b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e9e4da}
-  .troItem small{display:block;margin-top:3px;font-size:10px;line-height:1.45;letter-spacing:.02em;color:#8f8a80}
-  .troItem.on small{color:#c9bfae}
-  .touch .troList{grid-template-columns:1fr}
-  #trophToast{position:fixed;top:18px;left:50%;transform:translate(-50%,-14px);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:3px;background:rgba(26,21,13,.92);border:1px solid rgba(240,203,135,.7);box-shadow:0 14px 40px -14px rgba(255,180,80,.6);color:#ffe9c4;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;max-width:88vw;text-align:center}
-  #trophToast.on{opacity:1;transform:translate(-50%,0)}
-  #trophToast i{font-style:normal;font-size:18px;letter-spacing:0}
   /* commandes tactiles */
   #stick{
     position:fixed;left:18px;bottom:26px;width:118px;height:118px;border-radius:50%;z-index:7;
@@ -303,7 +300,7 @@
   <div class="panel" id="obj">Objectif <b>— <span id="objTitle">fusibles <span id="fuseCount">0</span>/3</span></b><br><span id="objLine" class="amber">Trouvez les fusibles dans l'entrepôt</span><span class="aux" id="objAux"></span><div class="brow"><span>lampe</span><span class="bbar"><i id="batBar"></i></span></div><div class="brow"><span>souffle</span><span class="bbar"><i id="stamBar"></i></span></div><div class="brow" id="hpRow" style="display:none"><span>vie</span><span class="bbar" id="hpBarWrap"><i id="hpBar"></i></span></div><div class="brow"><span>cassettes <b id="casCount">0/12</b></span><span class="glowtag">bâtons <b id="glowCount">2</b></span></div><div class="brow" id="reelRow" style="display:none"><span class="reeltag">bandes magnétiques <b id="reelCount">0/3</b></span></div></div>
   <div class="panel" id="clock"><b id="timer">00:00</b></div>
   <div class="panel" id="mp"></div>
-  <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · G bâton lumineux · E maintenir · L réécouter la bande</div>
+  <div class="panel" id="hint">ZQSD / WASD · Flèches regarder · Maj courir · Ctrl s'accroupir · Espace sauter · F lampe · V vue · G bâton lumineux · E maintenir · L réécouter la bande · J carnet</div>
 </div>
 <div id="use"><div class="lbl" id="useLbl">Maintenir E</div><div class="bar"><i id="useBar"></i></div></div>
 <div id="radio"><div class="rid"><span class="led"></span>radio — canal 7</div><div id="radioTxt"></div></div>
@@ -336,6 +333,7 @@
       <kbd>F</kbd><span>Lampe torche</span>
       <kbd>V</kbd><span>Vue 1re / 3e personne</span>
       <kbd>G</kbd><span>Poser un bâton lumineux</span>
+      <kbd>J</kbd><span>Carnet — relire les notes et les cassettes</span>
       <kbd>Téléphone</kbd><span>Le téléphone rose du hall ouvre la cabine de service vers le secteur 9</span>
       <kbd>Échap</kbd><span>Pause</span>
     </div>
@@ -366,7 +364,6 @@
       <button id="menuPlay" class="mbtn primary" type="button">Jouer</button>
       <button id="menuContinue" class="mbtn" type="button">Continuer</button>
       <button id="menuSave" class="mbtn" type="button">Sauvegarder la partie</button>
-      <button id="menuTrophees" class="mbtn" type="button">Trophées</button>
       <button id="menuSettings" class="mbtn" type="button">Paramètres</button>
     </div>
     <div id="menuInfo" class="menuInfo">—</div>
@@ -382,10 +379,25 @@
       <button id="resume" class="mbtn primary" type="button">Reprendre</button>
       <button id="pauseSave" class="mbtn" type="button">Sauvegarder la partie</button>
       <button id="pauseLoad" class="mbtn" type="button">Charger la sauvegarde</button>
+      <button id="pauseJournal" class="mbtn" type="button">Carnet de bord</button>
       <button id="pauseSettings" class="mbtn" type="button">Paramètres</button>
       <button id="pauseMenu" class="mbtn" type="button">Menu principal</button>
     </div>
     <div id="pauseInfo" class="menuInfo"></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="journal">
+  <div class="card">
+    <div class="kicker">Carnet de bord</div>
+    <h1 style="font-size:clamp(26px,4vw,40px)">Carnet</h1>
+    <p class="lede" id="jrObj">—</p>
+    <div class="jrTabs">
+      <button id="jrTabNotes" class="mbtn primary" type="button">Notes</button>
+      <button id="jrTabCas" class="mbtn" type="button">Cassettes</button>
+    </div>
+    <div id="jrList" class="jrList"></div>
+    <div class="menuBtns" style="margin-top:18px"><button id="jrClose" class="mbtn primary" type="button">Reprendre</button></div>
   </div>
 </div>
 
@@ -397,19 +409,10 @@
     <div class="setRow"><span>Sensibilité souris<small>Valeur : <b id="setMouseVal">1.00</b></small></span><input id="setMouse" type="range" min="0.2" max="3" step="0.05" aria-label="Sensibilité souris"></div>
     <div class="setRow"><span>Sensibilité tactile<small>Valeur : <b id="setTouchVal">1.00</b></small></span><input id="setTouch" type="range" min="0.2" max="3" step="0.05" aria-label="Sensibilité tactile"></div>
     <div class="setRow"><span>Son<small>Effets, radio et ambiance</small></span><button id="setSound" class="tog on" type="button">Activé</button></div>
+    <div class="setRow"><span>Sauvegarde automatique<small>Enregistre à chaque nouveau secteur</small></span><button id="setAuto" class="tog on" type="button">Activé</button></div>
     <div class="setRow"><span>Plein écran<small>Sur téléphone et ordinateur</small></span><button id="setFs" class="tog" type="button">Activer</button></div>
     <div class="setRow"><span>Sauvegarde<small id="setSaveInfo">Aucune sauvegarde</small></span><button id="setWipe" class="tog warn" type="button">Effacer</button></div>
     <div class="menuBtns" style="margin-top:22px"><button id="setClose" class="mbtn primary" type="button">Retour</button></div>
-  </div>
-</div>
-
-<div class="screen hidden" id="trophees">
-  <div class="card">
-    <div class="kicker">Collection</div>
-    <h1 style="font-size:clamp(26px,4vw,40px)">Trophées</h1>
-    <p class="lede" id="troInfo" style="margin:10px 0 6px">—</p>
-    <div id="troList" class="troList"></div>
-    <div class="menuBtns" style="margin-top:22px"><button id="troClose" class="mbtn primary" type="button">Retour</button></div>
   </div>
 </div>
 
@@ -5966,8 +5969,7 @@ function updateAdds(dt) {
     glowLight.position.set(o.x, 0.3, o.z);
     glowLight.intensity = 10 * k * fl;
   } else if (glowLight.intensity !== 0) glowLight.intensity = 0;
-  updateDucks(dt);
-  checkTrophees();
+  autoSaveTick(dt);
 }
 function updateStamina(dt, sprinting, moving) {
   if (cheat.staminaInf) {
@@ -8692,6 +8694,7 @@ addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.code === 'Escape') {
     if (!elSettings.classList.contains('hidden')) { closeSettings(); return; }
+    if (!document.getElementById('journal').classList.contains('hidden')) { closeJournal(); return; }
     if (!elMenu.classList.contains('hidden')) return;
     if (!elStart.classList.contains('hidden')) { showScreen('menu'); return; }
     if (running) { pauseGame(); return; }
@@ -8709,6 +8712,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyG' && running) dropGlow();
   if (e.code === 'KeyK' && running) cycleQuality();
   if (e.code === 'KeyL' && running) replayLastReel();
+  if (e.code === 'KeyJ' && running) openJournal();
   if (e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -8746,8 +8750,10 @@ document.getElementById('pauseLoad').addEventListener('click', () => loadGame('p
 document.getElementById('pauseSettings').addEventListener('click', () => openSettings('pause'));
 document.getElementById('pauseMenu').addEventListener('click', () => showScreen('menu'));
 document.getElementById('setClose').addEventListener('click', closeSettings);
-document.getElementById('menuTrophees').addEventListener('click', () => showScreen('trophees'));
-document.getElementById('troClose').addEventListener('click', () => showScreen('menu'));
+document.getElementById('pauseJournal').addEventListener('click', () => { journalResume = false; showScreen('journal'); });
+document.getElementById('jrClose').addEventListener('click', closeJournal);
+document.getElementById('jrTabNotes').addEventListener('click', () => { jrTab = 'notes'; syncJournal(); });
+document.getElementById('jrTabCas').addEventListener('click', () => { jrTab = 'cas'; syncJournal(); });
 
 /* ================================================================== *
  *  Plein écran sur téléphone : masque la barre de Chrome
@@ -8853,16 +8859,68 @@ function loadSaveData() {
   } catch (e) { return null; }
 }
 function showScreen(id) {
-  for (const s of ['menu', 'start', 'pause', 'settings', 'trophees']) {
+  for (const s of ['menu', 'start', 'pause', 'settings', 'journal']) {
     const e = document.getElementById(s);
     if (e) e.classList.toggle('hidden', s !== id);
   }
   if (id === 'menu') syncMenu();
   if (id === 'settings') syncSettingsUI();
-  if (id === 'trophees') syncTrophees();
+  if (id === 'journal') syncJournal();
 }
 function openSettings(back) { settingsBack = back; showScreen('settings'); syncSettingsUI(); }
 function closeSettings() { showScreen(settingsBack === 'pause' ? 'pause' : 'menu'); }
+
+/* ---- carnet de bord : relire les notes et les cassettes ---- */
+let jrTab = 'notes', journalResume = false;
+function openJournal() {
+  if (!started || won) return;
+  if (running) { journalResume = true; pauseGame(); }
+  showScreen('journal');
+}
+function closeJournal() {
+  if (journalResume) { journalResume = false; resume(); }
+  else showScreen(started && !won ? 'pause' : 'menu');
+}
+function syncJournal() {
+  const ot = document.getElementById('objTitle'), ol = document.getElementById('objLine');
+  const objEl = document.getElementById('jrObj');
+  if (objEl) objEl.textContent = ot && ol ? 'Objectif : ' + ot.textContent + ' — ' + ol.textContent : '';
+  const tn = document.getElementById('jrTabNotes'), tc = document.getElementById('jrTabCas');
+  if (tn) tn.classList.toggle('primary', jrTab === 'notes');
+  if (tc) tc.classList.toggle('primary', jrTab === 'cas');
+  const read = notes.map((n, i) => ({ n, i })).filter(o => o.n.done);
+  const heard = cassettes.filter(c => c.taken);
+  if (tn) tn.textContent = 'Notes ' + read.length + '/' + notes.length;
+  if (tc) tc.textContent = 'Cassettes ' + heard.length + '/' + cassettes.length;
+  const list = document.getElementById('jrList');
+  if (!list) return;
+  let html = '';
+  if (jrTab === 'notes') {
+    html = read.length
+      ? read.map(o => '<div class="jrItem"><b>Note ' + (o.i + 1) + ' / ' + notes.length + '</b>' + o.n.text + '</div>').join('')
+      : '<div class="jrItem empty">Aucune note lue pour l\'instant. Les feuilles posées dans l\'usine s\'affichent quand vous passez près.</div>';
+  } else {
+    html = heard.length
+      ? heard.map(c => '<div class="jrItem"><b>Cassette ' + (c.idx + 1) + ' / ' + cassettes.length + '</b>' + c.text.replace(/^Cassette \d+ — /, '') + '</div>').join('')
+      : '<div class="jrItem empty">Aucune cassette écoutée. Douze cassettes sont cachées dans l\'usine.</div>';
+  }
+  list.innerHTML = html;
+  const close = document.getElementById('jrClose');
+  if (close) close.textContent = journalResume ? 'Reprendre' : 'Retour';
+}
+
+/* ---- sauvegarde automatique à chaque nouveau secteur ---- */
+let autoSaveOn = true, autoCh = chapter, autoT = 0, autoToastT = 0;
+function autoSaveTick(dt) {
+  if (!autoSaveOn || !started || won) return;
+  if (chapter !== autoCh) { autoCh = chapter; autoT = 1.5; return; }
+  if (autoT <= 0) return;
+  autoT -= dt;
+  if (autoT > 0) return;
+  const r = saveGame();
+  if (!r.ok) { autoT = 1.0; return; }
+  if (elapsed > autoToastT) { autoToastT = elapsed + 8; toast('Sauvegarde automatique — ' + chapterLabel() + '.', 2000); }
+}
 function syncMenu() {
   const sv = loadSaveData();
   const mr = document.getElementById('menuResume'), mc = document.getElementById('menuContinue'), ms = document.getElementById('menuSave');
@@ -8898,7 +8956,7 @@ function buildSave() {
       heard: s9Heard, done: !!s9Done, time: +s9Time.toFixed(1), lastReel: s9LastReel, farewell: !!s9Farewell, hp: +s9Hp.toFixed(0),
       reels: s9Reels.map(r => !!r.taken)
     },
-    items: { fuses: fuses.map(f => !!f.taken), notes: notes.map(n => !!n.done), batts: batts.map(b => !!b.taken), cassettes: cassettes.map(c => !!c.taken), glows: glowPickups.map(p => !!p.taken), ducks: ducks.map(d => !!d.taken) },
+    items: { fuses: fuses.map(f => !!f.taken), notes: notes.map(n => !!n.done), batts: batts.map(b => !!b.taken), cassettes: cassettes.map(c => !!c.taken), glows: glowPickups.map(p => !!p.taken) },
     scare: Object.assign({}, scareFlags),
     obj: { title: ot.textContent, line: ol.textContent, amber: ol.classList.contains('amber'), aux: aux ? aux.textContent : '', auxOn: aux ? aux.classList.contains('on') : false }
   };
@@ -8931,6 +8989,7 @@ function applySave(s) {
   const rmCol = c => { if (!c) return; const i = colliders.indexOf(c); if (i >= 0) colliders.splice(i, 1); };
   s7Group.visible = false; s8Group.visible = false; bunkerGroup.visible = false; quaiGroup.visible = false; s9Group.visible = false;
   chapter = Math.max(1, Math.min(13, s.ch | 0));
+  autoCh = chapter; autoT = 0;
   if (chapter === 7) quaiGroup.visible = true;
   else if (chapter === 8) bunkerGroup.visible = true;
   else if (chapter === 9) s7Group.visible = true;
@@ -8945,7 +9004,6 @@ function applySave(s) {
   for (let i = 0; i < batts.length; i++) if (s.items.batts[i]) { batts[i].taken = true; batts[i].g.visible = false; }
   for (let i = 0; i < cassettes.length; i++) if (s.items.cassettes && s.items.cassettes[i]) { cassettes[i].taken = true; cassettes[i].g.visible = false; }
   for (let i = 0; i < glowPickups.length; i++) if (s.items.glows && s.items.glows[i]) { glowPickups[i].taken = true; glowPickups[i].g.visible = false; }
-  for (let i = 0; i < ducks.length; i++) if (s.items.ducks && s.items.ducks[i]) { ducks[i].taken = true; ducks[i].g.visible = false; }
   updateAddsHud();
   // ---- joueur et inventaire
   elapsed = +s.elapsed || 0;
@@ -9207,6 +9265,7 @@ if (isTouch) {
   btns.appendChild(mkBtn('Lampe', () => { if (running) toggleTorch(); }));
   btns.appendChild(mkBtn('Vue', () => { if (running) toggleView(); }));
   btns.appendChild(mkBtn('Bâton', () => { if (running) dropGlow(); }));
+  btns.appendChild(mkBtn('Carnet', () => { if (running) openJournal(); }));
   btns.appendChild(mkBtn('Pause', () => { if (running) pauseGame(); }));
   document.body.appendChild(btns);
 
@@ -9235,7 +9294,8 @@ if (isTouch) {
   if (k) k.innerHTML = '<kbd>Joystick</kbd><span>Marcher — poussez à fond pour courir</span>' +
     '<kbd>Glisser</kbd><span>Regarder autour de vous</span>' +
     '<kbd>E</kbd><span>Maintenir — machines, code du monte-charge</span>' +
-    '<kbd>Bâton</kbd><span>Poser un bâton lumineux</span>';
+    '<kbd>Bâton</kbd><span>Poser un bâton lumineux</span>' +
+    '<kbd>Carnet</kbd><span>Relire les notes et les cassettes</span>';
 }
 
 let toastEl = null, toastT = 0;
@@ -10213,8 +10273,6 @@ function winGame() {
   if (wn) wn.textContent = foundNotes + '/' + notes.length;
   const wc = document.getElementById('winCas');
   if (wc) wc.textContent = cassettes.filter(c => c.taken).length + '/' + cassettes.length;
-  trophee('fin');
-  if (elapsed < 720) trophee('rapide');
   const wl = document.getElementById('winLede');
   if (wl) {
     wl.textContent = foundNotes >= notes.length
@@ -11075,7 +11133,7 @@ window.__dbg.mpJoin = mpJoin;
 /* ---- paramètres (qualité, sensibilité, son) enregistrés dans le navigateur ---- */
 const SET_KEY = 'secteur7_set_v1';
 function saveSettings() {
-  try { localStorage.setItem(SET_KEY, JSON.stringify({ mouse: REG.sensibiliteSouris, touch: REG.sensibiliteTactile, quality: qLevel, manual: qualityManual, sound: !muted })); } catch (e) {}
+  try { localStorage.setItem(SET_KEY, JSON.stringify({ mouse: REG.sensibiliteSouris, touch: REG.sensibiliteTactile, quality: qLevel, manual: qualityManual, sound: !muted, auto: autoSaveOn })); } catch (e) {}
 }
 function syncSettingsUI() {
   const q = document.getElementById('setQuality'); if (q) q.value = String(qLevel);
@@ -11084,6 +11142,7 @@ function syncSettingsUI() {
   const t = document.getElementById('setTouch'), tv = document.getElementById('setTouchVal');
   if (t) t.value = REG.sensibiliteTactile; if (tv) tv.textContent = Number(REG.sensibiliteTactile).toFixed(2);
   const s = document.getElementById('setSound'); if (s) { s.textContent = muted ? 'Coupé' : 'Activé'; s.classList.toggle('on', !muted); }
+  const a = document.getElementById('setAuto'); if (a) { a.textContent = autoSaveOn ? 'Activé' : 'Coupé'; a.classList.toggle('on', autoSaveOn); }
   const f = document.getElementById('setFs'); if (f) f.textContent = fsActive() ? 'Quitter' : 'Activer';
   const sv = loadSaveData(), w = document.getElementById('setSaveInfo'), wipe = document.getElementById('setWipe');
   if (w) w.textContent = sv ? chapterLabel(sv.ch) + ' — ' + fmt(sv.elapsed) : 'Aucune sauvegarde';
@@ -11096,6 +11155,7 @@ function initSettings() {
     if (Number.isFinite(+j.touch)) REG.sensibiliteTactile = Math.max(0.1, Math.min(5, +j.touch));
     if (Number.isFinite(+j.quality)) { qLevel = Math.max(0, Math.min(QUALITY.length - 1, j.quality | 0)); if (j.manual) qualityManual = true; }
     if (j.sound === false) muted = true;
+    if (j.auto === false) autoSaveOn = false;
   }
   applyQuality();
   syncSettingsUI();
@@ -11121,6 +11181,9 @@ document.getElementById('setSound').addEventListener('click', () => {
   else if (running) { if (actx && actx.state === 'suspended') actx.resume(); assetSndPlay('ambiance', { loop: true, volume: 0.5 }); }
   saveSettings(); syncSettingsUI();
 });
+document.getElementById('setAuto').addEventListener('click', () => {
+  autoSaveOn = !autoSaveOn; saveSettings(); syncSettingsUI();
+});
 document.getElementById('setFs').addEventListener('click', () => { if (fsActive()) exitFullscreen(); else goFullscreen(); setTimeout(syncSettingsUI, 150); });
 document.getElementById('setWipe').addEventListener('click', () => {
   if (!loadSaveData()) return;
@@ -11129,162 +11192,6 @@ document.getElementById('setWipe').addEventListener('click', () => {
   syncSettingsUI(); syncMenu();
 });
 
-/* ================================================================== *
- *  Trophées et canards en plastique cachés dans l'usine
- * ================================================================== */
-const TROPH_KEY = 'secteur7_succes_v1';
-let trophGot = {};
-try {
-  const j = JSON.parse(localStorage.getItem(TROPH_KEY) || '{}');
-  if (j && typeof j === 'object') trophGot = j;
-} catch (e) { trophGot = {}; }
-const TROPH_DEFS = [
-  { id: 'entrer', ico: '🚪', name: 'Entrer', desc: "Franchir la porte de l'entrepôt 12." },
-  { id: 'fuse3', ico: '⚡', name: 'Trois fusibles', desc: 'Rassembler les trois fusibles.' },
-  { id: 'gen', ico: '⚙️', name: 'Génératrice', desc: 'Relancer la génératrice du secteur 6.' },
-  { id: 'quai', ico: '🏗️', name: 'Quai -3', desc: 'Descendre au quai de chargement.' },
-  { id: 's7', ico: '👁️', name: 'Secteur 7', desc: 'Entrer dans le secteur 7.' },
-  { id: 's8', ico: '🔥', name: 'Secteur 8', desc: 'Atteindre la chaufferie.' },
-  { id: 's9', ico: '📻', name: 'Radio Valmont', desc: 'Décrocher le téléphone rose du hall.' },
-  { id: 'silence', ico: '🤫', name: "Silence d'or", desc: 'Tenir le silence dans la cabine du secteur 9.' },
-  { id: 'cas12', ico: '📼', name: 'Collectionneur', desc: 'Écouter les 12 cassettes.' },
-  { id: 'notes', ico: '📄', name: 'Tout lu', desc: 'Lire toutes les notes.' },
-  { id: 'canards', ico: '🦆', name: 'Coin-coin', desc: "Trouver les canards en plastique cachés dans l'usine." },
-  { id: 'fin', ico: '♻️', name: 'Le cycle', desc: 'Terminer le jeu.' },
-  { id: 'rapide', ico: '⏱️', name: 'Sans traîner', desc: 'Terminer le jeu en moins de 12 minutes.' }
-];
-function trophSave() { try { localStorage.setItem(TROPH_KEY, JSON.stringify(trophGot)); } catch (e) {} }
-function sfxTroph() {
-  if (!actx || muted) return;
-  tone(660, 0.1, 0.06, 'triangle', 880);
-  setTimeout(() => tone(990, 0.16, 0.06, 'triangle', 1320), 110);
-}
-let trophToastEl = null, trophToastT = 0;
-function showTrophToast(d) {
-  if (!trophToastEl) {
-    trophToastEl = document.createElement('div');
-    trophToastEl.id = 'trophToast';
-    document.body.appendChild(trophToastEl);
-  }
-  trophToastEl.innerHTML = '<i>' + d.ico + '</i><span>Trophée débloqué — ' + d.name + '</span>';
-  trophToastEl.classList.add('on');
-  clearTimeout(trophToastT);
-  trophToastT = setTimeout(() => { trophToastEl.classList.remove('on'); }, 3200);
-  sfxTroph();
-}
-function trophee(id) {
-  if (trophGot[id]) return false;
-  const d = TROPH_DEFS.find(t => t.id === id);
-  if (!d) return false;
-  trophGot[id] = Date.now();
-  trophSave();
-  showTrophToast(d);
-  return true;
-}
-function syncTrophees() {
-  const list = document.getElementById('troList');
-  if (!list) return;
-  const got = TROPH_DEFS.filter(t => trophGot[t.id]).length;
-  const info = document.getElementById('troInfo');
-  if (info) info.textContent = got + ' trophée' + (got > 1 ? 's' : '') + ' sur ' + TROPH_DEFS.length + '. Les trophées restent enregistrés sur cet appareil.';
-  list.innerHTML = TROPH_DEFS.map(t => {
-    const on = !!trophGot[t.id];
-    return '<div class="troItem' + (on ? ' on' : '') + '"><span class="ico">' + (on ? t.ico : '🔒') + '</span><span><b>' + t.name + '</b><small>' + t.desc + '</small></span></div>';
-  }).join('');
-}
-let troNext = 0;
-function checkTrophees() {
-  if (!started) return;
-  if (elapsed < troNext) return;
-  troNext = elapsed + 0.5;
-  if (running) trophee('entrer');
-  if (fusesFound >= 3) trophee('fuse3');
-  if (chapter >= 3 || genOn) trophee('gen');
-  if (chapter >= 7) trophee('quai');
-  if (chapter >= 9) trophee('s7');
-  if (chapter >= 10) trophee('s8');
-  if (s9Visited || chapter === 13) trophee('s9');
-  if (s9Done) trophee('silence');
-  if (cassettes.length && cassettes.every(c => c.taken)) trophee('cas12');
-  if (notes.length && notes.every(n => n.done)) trophee('notes');
-  if (ducks.length && ducks.every(d => d.taken)) trophee('canards');
-  if (won) {
-    trophee('fin');
-    if (elapsed < 720) trophee('rapide');
-  }
-}
-
-/* ---- les canards en plastique ---- */
-const duckMat = new THREE.MeshStandardMaterial({ color: 0xf6c533, roughness: 0.38, metalness: 0.04, emissive: 0x4a3400, emissiveIntensity: 0.55, envMapIntensity: 0.4 });
-const duckBeakM = new THREE.MeshStandardMaterial({ color: 0xe86a2a, roughness: 0.45, emissive: 0x3a1400, emissiveIntensity: 0.4 });
-const duckEyeM = new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.3 });
-function makeDuck() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), duckMat);
-  body.scale.set(1.12, 0.86, 1.3); body.position.y = 0.11;
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 8), duckMat);
-  tail.rotation.x = -1.05; tail.position.set(0, 0.17, -0.16);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), duckMat);
-  head.position.set(0, 0.26, 0.1);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.085, 8), duckBeakM);
-  beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.245, 0.2);
-  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), duckEyeM); eL.position.set(-0.042, 0.285, 0.155);
-  const eR = eL.clone(); eR.position.x = 0.042;
-  g.add(body, tail, head, beak, eL, eR);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0xffe08a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.scale.set(0.5, 0.5, 1); halo.position.y = 0.16;
-  g.add(halo);
-  return g;
-}
-const DUCK_ZONES = [
-  { parent: scene, spots: [[-10.8, 4.8], [-6.4, 5.6], [8.4, 5.4], [4.6, 9.4], [-3.0, -8.0]] },
-  { parent: quaiGroup, spots: [[-0.6, -72.8], [1.2, -77.2], [-3.4, -70.2], [0.0, -66.6]] },
-  { parent: bunkerGroup, spots: [[60.0, -25.2], [60.8, -14.4], [58.8, -36.6], [61.2, -46.2]] },
-  { parent: s7Group, spots: [[121.4, -16.4], [117.6, -24.0], [120.6, -37.0], [114.6, -10.0]] },
-  { parent: s8Group, spots: [[198.6, 12.8], [204.8, -12.0], [198.4, -42.0], [214.0, -32.0], [196.0, 2.0]] }
-];
-const ducks = [];
-(function buildDucks() {
-  let n = 0;
-  for (const zone of DUCK_ZONES) {
-    for (const sp of zone.spots) {
-      const [x, z] = sp;
-      if (insideSolid(new THREE.Vector3(x, 0.4, z))) continue;
-      if ([[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].some(o => insideSolid(new THREE.Vector3(x + o[0], 0.4, z + o[1])))) continue;
-      const g = makeDuck();
-      g.position.set(x, 0.02, z);
-      g.rotation.y = n * 1.7;
-      zone.parent.add(g);
-      ducks.push({ g, x, z, taken: false, idx: n });
-      n++;
-      break;
-    }
-  }
-})();
-function quack() {
-  if (!actx || muted) return;
-  tone(620, 0.09, 0.07, 'sawtooth', 420);
-  setTimeout(() => tone(520, 0.11, 0.06, 'sawtooth', 360), 110);
-}
-function updateDucks(dt) {
-  for (const d of ducks) {
-    if (d.taken) continue;
-    d.g.rotation.y += dt * 1.1;
-    d.g.position.y = 0.02 + Math.sin(elapsed * 2.1 + d.idx) * 0.03;
-    if (Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 1.25) {
-      d.taken = true; d.g.visible = false;
-      quack();
-      const left = ducks.filter(x => !x.taken).length;
-      toast(left > 0 ? 'Canard en plastique ' + (ducks.length - left) + '/' + ducks.length + ' — coin.' : 'Le dernier canard. Il vous regarde fixement.', 2800);
-      if (left === 0) radioSay('… même les canards se taisent ici.', 3800, 'e');
-      checkTrophees();
-    }
-  }
-}
-window.__dbg.trophees = () => ({ got: Object.keys(trophGot), ducks: ducks.map(d => ({ taken: d.taken, x: d.x, z: d.z })) });
-window.__dbg.trophee = id => trophee(id);
-window.__dbg.ducksAt = () => ducks.map(d => ({ x: d.x, z: d.z, taken: d.taken }));
-window.__dbg.tp = (x, z) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); };
 initSettings();
 window.__dbg.setQuality = n => { qualityManual = true; resScale = 1; qLevel = Math.max(0, Math.min(QUALITY.length - 1, n)); applyQuality(); saveSettings(); syncSettingsUI(); };
 window.__dbg.save = () => saveGame();
@@ -11292,6 +11199,8 @@ window.__dbg.load = () => { location.href = location.pathname + '?load=' + Date.
 window.__dbg.saveInfo = () => { const sv = loadSaveData(); return sv ? { ch: sv.ch, elapsed: sv.elapsed, date: sv.date, label: chapterLabel(sv.ch) } : null; };
 window.__dbg.showScreen = id => showScreen(id);
 window.__dbg.useSave = s => applySave(s);
+window.__dbg.autoInfo = () => ({ on: autoSaveOn, autoCh, autoT: +autoT.toFixed(2), chapter, hasSave: !!loadSaveData() });
+window.__dbg.journal = () => ({ open: !document.getElementById('journal').classList.contains('hidden'), tab: jrTab, notes: notes.filter(n => n.done).length, cas: cassettes.filter(c => c.taken).length, obj: document.getElementById('jrObj').textContent });
 window.__dbg.quality = () => {
   const pr = qPixelRatio(QUALITY[qLevel]);
   return { level: qLevel, name: QUALITY[qLevel].name, pr: +pr.toFixed(2), w: Math.round(innerWidth * pr), h: Math.round(innerHeight * pr),

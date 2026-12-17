@@ -152,18 +152,19 @@ juste devant la cabine avec 100 de vie, et vous pouvez retenter l'épreuve sans 
   `chapterLabel()`, `buildSave()`, `saveGame()`, `applySave()`.
 - **Adresses** : `?new=` ouvre directement le briefing ; `?load=` charge la sauvegarde au démarrage.
 
-## Trophées et canards cachés
+## Carnet de bord et sauvegarde automatique
 
-- **Trophées** : 13 succès à débloquer en jouant (Entrer, Trois fusibles, Génératrice, Quai -3,
-  Secteur 7, Secteur 8, Radio Valmont, Silence d'or, Collectionneur, Tout lu, Coin-coin, Le cycle,
-  Sans traîner). Bouton « Trophées » dans le menu principal (`#trophees`). Un message doré s'affiche
-  quand un trophée tombe. Les trophées sont gardés sur l'appareil (`localStorage`, clé
-  `secteur7_succes_v1`), même si on commence une nouvelle partie.
-- Pour changer la liste : `TROPH_DEFS` dans `index.html`. Pour les conditions : `checkTrophees()`.
-- **Canards en plastique** : 5 canards jaunes cachés (entrepôt, quai, tunnel, secteur 7, chaufferie).
-  Ils brillent faiblement dans la lampe. Les ramasser fait « coin » et donne le trophée Coin-coin.
-  Positions de départ : `DUCK_ZONES`. Le jeu choisit le premier point libre (sinon il décale).
-  Les canards ramassés sont dans la sauvegarde (`items.ducks`).
+- **Carnet de bord** (`#journal`) : pour relire les indices. Il montre l'objectif en cours, puis deux onglets :
+  - **Notes** : toutes les notes déjà lues (texte complet), avec le nombre lu sur le total (`notes`).
+  - **Cassettes** : toutes les cassettes déjà écoutées (`cassettes`).
+  Il s'ouvre avec la touche **J** en jeu, avec le bouton **Carnet** sur téléphone, ou depuis la pause
+  (bouton « Carnet de bord »). Le jeu se met en pause pendant la lecture ; « Reprendre » ou Échap
+  relance la partie. En code : `openJournal()`, `closeJournal()`, `syncJournal()`.
+- **Sauvegarde automatique** : à chaque nouveau secteur (changement de chapitre), le jeu enregistre
+  seul la partie dans le même emplacement que la sauvegarde manuelle, avec un message discret.
+  Elle attend que les transitions soient finies et ne s'affiche qu'une fois par secteur.
+  On peut la couper dans Paramètres → « Sauvegarde automatique » (gardé avec les autres réglages,
+  champ `auto` de `secteur7_set_v1`). En code : `autoSaveTick()`, `autoSaveOn`.
 
 ## Panneau de triche (développeur)
 

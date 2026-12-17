@@ -1,1 +1,1 @@
-Import du jeu : 2026-12-17 12:42 - menu, parametres, sauvegarde (v20)
+Import du jeu : 2026-12-17 12:53 - trophees, canards caches (v21)

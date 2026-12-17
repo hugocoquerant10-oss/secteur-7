@@ -130,6 +130,19 @@
   .touch .setRow{flex-wrap:wrap}
   .touch .setRow select,.touch .setRow input[type=range]{flex:1 1 100%}
   .hidden{display:none!important}
+  /* trophées */
+  #trophees .card{text-align:left}
+  .troList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;max-height:52vh;overflow:auto;padding-right:2px}
+  .troItem{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(233,228,218,.12);border-radius:3px;background:rgba(16,15,14,.6);opacity:.48}
+  .troItem.on{opacity:1;border-color:rgba(240,203,135,.6);background:rgba(46,36,20,.55)}
+  .troItem .ico{font-size:18px;line-height:1.1;flex:0 0 auto;width:22px;text-align:center}
+  .troItem b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e9e4da}
+  .troItem small{display:block;margin-top:3px;font-size:10px;line-height:1.45;letter-spacing:.02em;color:#8f8a80}
+  .troItem.on small{color:#c9bfae}
+  .touch .troList{grid-template-columns:1fr}
+  #trophToast{position:fixed;top:18px;left:50%;transform:translate(-50%,-14px);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:3px;background:rgba(26,21,13,.92);border:1px solid rgba(240,203,135,.7);box-shadow:0 14px 40px -14px rgba(255,180,80,.6);color:#ffe9c4;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;max-width:88vw;text-align:center}
+  #trophToast.on{opacity:1;transform:translate(-50%,0)}
+  #trophToast i{font-style:normal;font-size:18px;letter-spacing:0}
   /* commandes tactiles */
   #stick{
     position:fixed;left:18px;bottom:26px;width:118px;height:118px;border-radius:50%;z-index:7;
@@ -353,6 +366,7 @@
       <button id="menuPlay" class="mbtn primary" type="button">Jouer</button>
       <button id="menuContinue" class="mbtn" type="button">Continuer</button>
       <button id="menuSave" class="mbtn" type="button">Sauvegarder la partie</button>
+      <button id="menuTrophees" class="mbtn" type="button">Trophées</button>
       <button id="menuSettings" class="mbtn" type="button">Paramètres</button>
     </div>
     <div id="menuInfo" class="menuInfo">—</div>
@@ -386,6 +400,16 @@
     <div class="setRow"><span>Plein écran<small>Sur téléphone et ordinateur</small></span><button id="setFs" class="tog" type="button">Activer</button></div>
     <div class="setRow"><span>Sauvegarde<small id="setSaveInfo">Aucune sauvegarde</small></span><button id="setWipe" class="tog warn" type="button">Effacer</button></div>
     <div class="menuBtns" style="margin-top:22px"><button id="setClose" class="mbtn primary" type="button">Retour</button></div>
+  </div>
+</div>
+
+<div class="screen hidden" id="trophees">
+  <div class="card">
+    <div class="kicker">Collection</div>
+    <h1 style="font-size:clamp(26px,4vw,40px)">Trophées</h1>
+    <p class="lede" id="troInfo" style="margin:10px 0 6px">—</p>
+    <div id="troList" class="troList"></div>
+    <div class="menuBtns" style="margin-top:22px"><button id="troClose" class="mbtn primary" type="button">Retour</button></div>
   </div>
 </div>
 
@@ -5942,6 +5966,8 @@ function updateAdds(dt) {
     glowLight.position.set(o.x, 0.3, o.z);
     glowLight.intensity = 10 * k * fl;
   } else if (glowLight.intensity !== 0) glowLight.intensity = 0;
+  updateDucks(dt);
+  checkTrophees();
 }
 function updateStamina(dt, sprinting, moving) {
   if (cheat.staminaInf) {
@@ -8720,6 +8746,8 @@ document.getElementById('pauseLoad').addEventListener('click', () => loadGame('p
 document.getElementById('pauseSettings').addEventListener('click', () => openSettings('pause'));
 document.getElementById('pauseMenu').addEventListener('click', () => showScreen('menu'));
 document.getElementById('setClose').addEventListener('click', closeSettings);
+document.getElementById('menuTrophees').addEventListener('click', () => showScreen('trophees'));
+document.getElementById('troClose').addEventListener('click', () => showScreen('menu'));
 
 /* ================================================================== *
  *  Plein écran sur téléphone : masque la barre de Chrome
@@ -8825,12 +8853,13 @@ function loadSaveData() {
   } catch (e) { return null; }
 }
 function showScreen(id) {
-  for (const s of ['menu', 'start', 'pause', 'settings']) {
+  for (const s of ['menu', 'start', 'pause', 'settings', 'trophees']) {
     const e = document.getElementById(s);
     if (e) e.classList.toggle('hidden', s !== id);
   }
   if (id === 'menu') syncMenu();
   if (id === 'settings') syncSettingsUI();
+  if (id === 'trophees') syncTrophees();
 }
 function openSettings(back) { settingsBack = back; showScreen('settings'); syncSettingsUI(); }
 function closeSettings() { showScreen(settingsBack === 'pause' ? 'pause' : 'menu'); }
@@ -8869,7 +8898,7 @@ function buildSave() {
       heard: s9Heard, done: !!s9Done, time: +s9Time.toFixed(1), lastReel: s9LastReel, farewell: !!s9Farewell, hp: +s9Hp.toFixed(0),
       reels: s9Reels.map(r => !!r.taken)
     },
-    items: { fuses: fuses.map(f => !!f.taken), notes: notes.map(n => !!n.done), batts: batts.map(b => !!b.taken), cassettes: cassettes.map(c => !!c.taken), glows: glowPickups.map(p => !!p.taken) },
+    items: { fuses: fuses.map(f => !!f.taken), notes: notes.map(n => !!n.done), batts: batts.map(b => !!b.taken), cassettes: cassettes.map(c => !!c.taken), glows: glowPickups.map(p => !!p.taken), ducks: ducks.map(d => !!d.taken) },
     scare: Object.assign({}, scareFlags),
     obj: { title: ot.textContent, line: ol.textContent, amber: ol.classList.contains('amber'), aux: aux ? aux.textContent : '', auxOn: aux ? aux.classList.contains('on') : false }
   };
@@ -8916,6 +8945,7 @@ function applySave(s) {
   for (let i = 0; i < batts.length; i++) if (s.items.batts[i]) { batts[i].taken = true; batts[i].g.visible = false; }
   for (let i = 0; i < cassettes.length; i++) if (s.items.cassettes && s.items.cassettes[i]) { cassettes[i].taken = true; cassettes[i].g.visible = false; }
   for (let i = 0; i < glowPickups.length; i++) if (s.items.glows && s.items.glows[i]) { glowPickups[i].taken = true; glowPickups[i].g.visible = false; }
+  for (let i = 0; i < ducks.length; i++) if (s.items.ducks && s.items.ducks[i]) { ducks[i].taken = true; ducks[i].g.visible = false; }
   updateAddsHud();
   // ---- joueur et inventaire
   elapsed = +s.elapsed || 0;
@@ -10183,6 +10213,8 @@ function winGame() {
   if (wn) wn.textContent = foundNotes + '/' + notes.length;
   const wc = document.getElementById('winCas');
   if (wc) wc.textContent = cassettes.filter(c => c.taken).length + '/' + cassettes.length;
+  trophee('fin');
+  if (elapsed < 720) trophee('rapide');
   const wl = document.getElementById('winLede');
   if (wl) {
     wl.textContent = foundNotes >= notes.length
@@ -11096,6 +11128,163 @@ document.getElementById('setWipe').addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   syncSettingsUI(); syncMenu();
 });
+
+/* ================================================================== *
+ *  Trophées et canards en plastique cachés dans l'usine
+ * ================================================================== */
+const TROPH_KEY = 'secteur7_succes_v1';
+let trophGot = {};
+try {
+  const j = JSON.parse(localStorage.getItem(TROPH_KEY) || '{}');
+  if (j && typeof j === 'object') trophGot = j;
+} catch (e) { trophGot = {}; }
+const TROPH_DEFS = [
+  { id: 'entrer', ico: '🚪', name: 'Entrer', desc: "Franchir la porte de l'entrepôt 12." },
+  { id: 'fuse3', ico: '⚡', name: 'Trois fusibles', desc: 'Rassembler les trois fusibles.' },
+  { id: 'gen', ico: '⚙️', name: 'Génératrice', desc: 'Relancer la génératrice du secteur 6.' },
+  { id: 'quai', ico: '🏗️', name: 'Quai -3', desc: 'Descendre au quai de chargement.' },
+  { id: 's7', ico: '👁️', name: 'Secteur 7', desc: 'Entrer dans le secteur 7.' },
+  { id: 's8', ico: '🔥', name: 'Secteur 8', desc: 'Atteindre la chaufferie.' },
+  { id: 's9', ico: '📻', name: 'Radio Valmont', desc: 'Décrocher le téléphone rose du hall.' },
+  { id: 'silence', ico: '🤫', name: "Silence d'or", desc: 'Tenir le silence dans la cabine du secteur 9.' },
+  { id: 'cas12', ico: '📼', name: 'Collectionneur', desc: 'Écouter les 12 cassettes.' },
+  { id: 'notes', ico: '📄', name: 'Tout lu', desc: 'Lire toutes les notes.' },
+  { id: 'canards', ico: '🦆', name: 'Coin-coin', desc: "Trouver les canards en plastique cachés dans l'usine." },
+  { id: 'fin', ico: '♻️', name: 'Le cycle', desc: 'Terminer le jeu.' },
+  { id: 'rapide', ico: '⏱️', name: 'Sans traîner', desc: 'Terminer le jeu en moins de 12 minutes.' }
+];
+function trophSave() { try { localStorage.setItem(TROPH_KEY, JSON.stringify(trophGot)); } catch (e) {} }
+function sfxTroph() {
+  if (!actx || muted) return;
+  tone(660, 0.1, 0.06, 'triangle', 880);
+  setTimeout(() => tone(990, 0.16, 0.06, 'triangle', 1320), 110);
+}
+let trophToastEl = null, trophToastT = 0;
+function showTrophToast(d) {
+  if (!trophToastEl) {
+    trophToastEl = document.createElement('div');
+    trophToastEl.id = 'trophToast';
+    document.body.appendChild(trophToastEl);
+  }
+  trophToastEl.innerHTML = '<i>' + d.ico + '</i><span>Trophée débloqué — ' + d.name + '</span>';
+  trophToastEl.classList.add('on');
+  clearTimeout(trophToastT);
+  trophToastT = setTimeout(() => { trophToastEl.classList.remove('on'); }, 3200);
+  sfxTroph();
+}
+function trophee(id) {
+  if (trophGot[id]) return false;
+  const d = TROPH_DEFS.find(t => t.id === id);
+  if (!d) return false;
+  trophGot[id] = Date.now();
+  trophSave();
+  showTrophToast(d);
+  return true;
+}
+function syncTrophees() {
+  const list = document.getElementById('troList');
+  if (!list) return;
+  const got = TROPH_DEFS.filter(t => trophGot[t.id]).length;
+  const info = document.getElementById('troInfo');
+  if (info) info.textContent = got + ' trophée' + (got > 1 ? 's' : '') + ' sur ' + TROPH_DEFS.length + '. Les trophées restent enregistrés sur cet appareil.';
+  list.innerHTML = TROPH_DEFS.map(t => {
+    const on = !!trophGot[t.id];
+    return '<div class="troItem' + (on ? ' on' : '') + '"><span class="ico">' + (on ? t.ico : '🔒') + '</span><span><b>' + t.name + '</b><small>' + t.desc + '</small></span></div>';
+  }).join('');
+}
+let troNext = 0;
+function checkTrophees() {
+  if (!started) return;
+  if (elapsed < troNext) return;
+  troNext = elapsed + 0.5;
+  if (running) trophee('entrer');
+  if (fusesFound >= 3) trophee('fuse3');
+  if (chapter >= 3 || genOn) trophee('gen');
+  if (chapter >= 7) trophee('quai');
+  if (chapter >= 9) trophee('s7');
+  if (chapter >= 10) trophee('s8');
+  if (s9Visited || chapter === 13) trophee('s9');
+  if (s9Done) trophee('silence');
+  if (cassettes.length && cassettes.every(c => c.taken)) trophee('cas12');
+  if (notes.length && notes.every(n => n.done)) trophee('notes');
+  if (ducks.length && ducks.every(d => d.taken)) trophee('canards');
+  if (won) {
+    trophee('fin');
+    if (elapsed < 720) trophee('rapide');
+  }
+}
+
+/* ---- les canards en plastique ---- */
+const duckMat = new THREE.MeshStandardMaterial({ color: 0xf6c533, roughness: 0.38, metalness: 0.04, emissive: 0x4a3400, emissiveIntensity: 0.55, envMapIntensity: 0.4 });
+const duckBeakM = new THREE.MeshStandardMaterial({ color: 0xe86a2a, roughness: 0.45, emissive: 0x3a1400, emissiveIntensity: 0.4 });
+const duckEyeM = new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.3 });
+function makeDuck() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), duckMat);
+  body.scale.set(1.12, 0.86, 1.3); body.position.y = 0.11;
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 8), duckMat);
+  tail.rotation.x = -1.05; tail.position.set(0, 0.17, -0.16);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), duckMat);
+  head.position.set(0, 0.26, 0.1);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.085, 8), duckBeakM);
+  beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.245, 0.2);
+  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), duckEyeM); eL.position.set(-0.042, 0.285, 0.155);
+  const eR = eL.clone(); eR.position.x = 0.042;
+  g.add(body, tail, head, beak, eL, eR);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: 0xffe08a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.set(0.5, 0.5, 1); halo.position.y = 0.16;
+  g.add(halo);
+  return g;
+}
+const DUCK_ZONES = [
+  { parent: scene, spots: [[-10.8, 4.8], [-6.4, 5.6], [8.4, 5.4], [4.6, 9.4], [-3.0, -8.0]] },
+  { parent: quaiGroup, spots: [[-0.6, -72.8], [1.2, -77.2], [-3.4, -70.2], [0.0, -66.6]] },
+  { parent: bunkerGroup, spots: [[60.0, -25.2], [60.8, -14.4], [58.8, -36.6], [61.2, -46.2]] },
+  { parent: s7Group, spots: [[121.4, -16.4], [117.6, -24.0], [120.6, -37.0], [114.6, -10.0]] },
+  { parent: s8Group, spots: [[198.6, 12.8], [204.8, -12.0], [198.4, -42.0], [214.0, -32.0], [196.0, 2.0]] }
+];
+const ducks = [];
+(function buildDucks() {
+  let n = 0;
+  for (const zone of DUCK_ZONES) {
+    for (const sp of zone.spots) {
+      const [x, z] = sp;
+      if (insideSolid(new THREE.Vector3(x, 0.4, z))) continue;
+      if ([[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].some(o => insideSolid(new THREE.Vector3(x + o[0], 0.4, z + o[1])))) continue;
+      const g = makeDuck();
+      g.position.set(x, 0.02, z);
+      g.rotation.y = n * 1.7;
+      zone.parent.add(g);
+      ducks.push({ g, x, z, taken: false, idx: n });
+      n++;
+      break;
+    }
+  }
+})();
+function quack() {
+  if (!actx || muted) return;
+  tone(620, 0.09, 0.07, 'sawtooth', 420);
+  setTimeout(() => tone(520, 0.11, 0.06, 'sawtooth', 360), 110);
+}
+function updateDucks(dt) {
+  for (const d of ducks) {
+    if (d.taken) continue;
+    d.g.rotation.y += dt * 1.1;
+    d.g.position.y = 0.02 + Math.sin(elapsed * 2.1 + d.idx) * 0.03;
+    if (Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 1.25) {
+      d.taken = true; d.g.visible = false;
+      quack();
+      const left = ducks.filter(x => !x.taken).length;
+      toast(left > 0 ? 'Canard en plastique ' + (ducks.length - left) + '/' + ducks.length + ' — coin.' : 'Le dernier canard. Il vous regarde fixement.', 2800);
+      if (left === 0) radioSay('… même les canards se taisent ici.', 3800, 'e');
+      checkTrophees();
+    }
+  }
+}
+window.__dbg.trophees = () => ({ got: Object.keys(trophGot), ducks: ducks.map(d => ({ taken: d.taken, x: d.x, z: d.z })) });
+window.__dbg.trophee = id => trophee(id);
+window.__dbg.ducksAt = () => ducks.map(d => ({ x: d.x, z: d.z, taken: d.taken }));
+window.__dbg.tp = (x, z) => { player.pos.set(x, 0, z); player.vel.set(0, 0, 0); };
 initSettings();
 window.__dbg.setQuality = n => { qualityManual = true; resScale = 1; qLevel = Math.max(0, Math.min(QUALITY.length - 1, n)); applyQuality(); saveSettings(); syncSettingsUI(); };
 window.__dbg.save = () => saveGame();

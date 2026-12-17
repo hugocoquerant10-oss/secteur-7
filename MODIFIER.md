@@ -152,6 +152,19 @@ juste devant la cabine avec 100 de vie, et vous pouvez retenter l'épreuve sans 
   `chapterLabel()`, `buildSave()`, `saveGame()`, `applySave()`.
 - **Adresses** : `?new=` ouvre directement le briefing ; `?load=` charge la sauvegarde au démarrage.
 
+## Trophées et canards cachés
+
+- **Trophées** : 13 succès à débloquer en jouant (Entrer, Trois fusibles, Génératrice, Quai -3,
+  Secteur 7, Secteur 8, Radio Valmont, Silence d'or, Collectionneur, Tout lu, Coin-coin, Le cycle,
+  Sans traîner). Bouton « Trophées » dans le menu principal (`#trophees`). Un message doré s'affiche
+  quand un trophée tombe. Les trophées sont gardés sur l'appareil (`localStorage`, clé
+  `secteur7_succes_v1`), même si on commence une nouvelle partie.
+- Pour changer la liste : `TROPH_DEFS` dans `index.html`. Pour les conditions : `checkTrophees()`.
+- **Canards en plastique** : 5 canards jaunes cachés (entrepôt, quai, tunnel, secteur 7, chaufferie).
+  Ils brillent faiblement dans la lampe. Les ramasser fait « coin » et donne le trophée Coin-coin.
+  Positions de départ : `DUCK_ZONES`. Le jeu choisit le premier point libre (sinon il décale).
+  Les canards ramassés sont dans la sauvegarde (`items.ducks`).
+
 ## Panneau de triche (développeur)
 
 Le panneau de triche est réservé au développeur. Il ne s'ouvre qu'avec le code secret.
